@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 6cbf76eb374646c65b055f47b50fa95a61ff1189941879c57c992586069901d4 is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value (0x00072836) and the actual computed value (0x0006741a). The file contains an overlay of 0x000001bc bytes and imports 720 functions across multiple DLLs. No suspicious sections were identified. The binary was observed executing from the user's Temp directory under a name derived from its own hash, and subsequently spawned a second process from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample executed as "C:\Users\comp\AppData\Local\Temp\6CBF76EB374646C65B05.exe" with the argument "--4bfe6fd0". It then created the directory "C:\Users\comp\AppData\Local\dmibody\" and dropped "dmibody.exe" into it, subsequently launching that executable with the argument "--95f1de16". A third file path, "C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe", appears in the file list though no command‑line invocation was recorded for it. The process created three mutexes: "Global\I5C3A8244", "Global\M5C3A8244", and "IESQMMUTEX_0_208". Extensive registry interaction was observed, with hundreds of keys queried or modified under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE relating to file extension associations, Explorer policies, shell folder configurations, and COM class registrations. Two registry keys under the "dmibody" tracing path configured file and console tracing parameters. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network‑related DLLs were observed in this telemetry. The sample loaded a broad set of system DLLs including ADVAPI32, KERNEL32, GDI32, USER32, OLEAUT32, SHELL32, SHLWAPI, comctl32, comdlg32, cryptsp, dhcpcsvc, dui70, duser, dwmapi, imm32, iphlpapi, ntmarta, ole32, propsys, rasapi32, sechost, setupapi, uxtheme, WINSPOOL.DRV, and xmllite. The dhcpcsvc.dll and rasapi32.dll imports along with registry reads under Internet Settings and WPAD keys suggest the process queried network configuration, though no actual network connections were recorded.
+
+4. Persistence and Execution Assessment
+
+No traditional persistence mechanisms such as services, scheduled tasks, or run‑key registry entries were explicitly observed. The sample did write itself to "C:\Users\comp\AppData\Local\dmibody\dmibody.exe" and executed from that location, which represents a relocation from the Temp directory to a more permanent path. One hypothesis is that the mutexes serve as single‑instance guards rather than persistence artifacts. Another hypothesis is that persistence may be established through means not captured in this telemetry, such as scheduled tasks or startup folder placement. The absence of observed persistence artifacts may also reflect incomplete execution time within the sandbox.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network connections were recorded despite the presence of network‑configuration‑related API calls and registry reads, leaving it unclear whether the sample attempted and failed to reach external hosts or simply enumerated local settings. The file "msptermtangent.exe" appears in the file list without an associated command‑line invocation, and its origin and role remain unresolved. The purpose of the extensive file‑extension registry enumeration covering hundreds of extensions is ambiguous from API calls alone. No process injection activity was directly observed despite the presence of VirtualAlloc, VirtualProtect, and CreateThread calls. Additional analysis including memory forensics, longer sandbox execution time, and network traffic capture would help clarify these ambiguities.

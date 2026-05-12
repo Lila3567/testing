@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 946f6e6ea6aeb84a2a352427d632ccf861976d6798d7cd568bc07153989c474c is an unsigned PE file that shows a checksum mismatch between the reported value 0x0009185d and the actual computed value 0x00091a14. It imports 729 functions and contains a small overlay of 0x000001b7 bytes. No suspicious sections were identified. Execution began from the user's Temp directory and later spawned additional processes from AppData\\Local paths.
+
+2. Behavioral Analysis
+
+The sample was executed as "946F6E6EA6AEB84A2A35.exe" located in C:\\Users\\comp\\AppData\\Local\\Temp\\ with the command‑line argument "--5274fac". It subsequently launched "dmibody.exe" from C:\\Users\\comp\\AppData\\Local\\dmibody\\ using the argument "--95f1de16". A file named "msptermtangent.exe" was also observed in C:\\Users\\comp\\AppData\\Local\\msptermtangent\\. The process created two mutexes: "Global\\I5C3A8244" and "Global\\M5C3A8244". API activity was extensive and included ADVAPI32.dll registry operations such as RegCreateKeyExA and RegSetValueExA, KERNEL32.dll file and memory management functions, GDI32.dll graphics rendering calls, USER32.dll window management calls, and numerous printer‑related functions from WINSPOOL.DRV (including OpenPrinterW, EnumPrintersW, AddPrinterDriverExW, StartDocPrinterW, and SetPrinterW). Cryptographic operations were performed via cryptsp.dll functions CryptAcquireContextW, CryptCreateHash, CryptDeriveKey, CryptEncrypt, CryptGenRandom, and CryptHashData. The process also called IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, and Sleep. COM initialization was carried out through CoInitializeEx and CoCreateInstance. Registry keys were accessed extensively under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes for file‑extension associations, as well as explorer policy keys and SideBySide configuration.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. The network and network_dlls arrays are empty, indicating that no network‑related API calls, domain resolutions, URI accesses, or network DLLs were recorded. One hypothesis is that the sample may require specific conditions or a longer execution window to exhibit network behavior, or that the sandbox environment restricted network access.
+
+4. Persistence and Execution Assessment
+
+No services were started or created during the observed execution, and the sample did not write to common persistence registry locations such as Run or RunOnce keys. However, it wrote files to C:\\Users\\comp\\AppData\\Local\\dmibody\\ and C:\\Users\\comp\\AppData\\Local\\msptermtangent\\, and registered AppID entries under HKEY_CURRENT_USER\\Software\\Classes\\AppID for both the original sample and dmibody.exe. One hypothesis is that persistence may be achieved through mechanisms not captured in this telemetry, such as scheduled tasks or file‑association hijacking, given the extensive registry manipulation of file‑extension keys. The absence of observed persistence artifacts may also reflect incomplete execution within the sandbox timeframe.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network activity was captured, leaving the sample's external communication behavior unknown. The contents of the overlay data were not analyzed. The specific registry values written by RegSetValueExA and RegSetValueA calls are not detailed, limiting understanding of the configuration changes made. The purpose of the extensive file‑extension registry enumeration remains unclear from API calls alone. No process injection targets were confirmed despite the presence of VirtualAlloc and VirtualProtect calls. Dynamic analysis with network simulation, longer execution time, and memory forensics would help clarify the sample's full capabilities and intent.

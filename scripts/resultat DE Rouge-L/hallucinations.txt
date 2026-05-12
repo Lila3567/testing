@@ -1,0 +1,288 @@
+
+######################################################################
+[SUMMARY 2026-05-10 03:40:52] 7b8d287774ffee6a082ee51134f5920bdfe1ba4cc74e0fe639413e3afb90801f loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 04:21:15] 7d711c3d348757c648a01f25ad83e4d3584d4c9f897e5c3abe183405ce91dfbc loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 04:56:42] 7dfe2cfbb6cb9721e2069d133f9f63c465c48f2cc3bf225d72225fbe60a658c4 loops=3 H=0 O=30 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 05:35:18] 7fd36d7acdc7c59e49397ff84dbcf733c19ca54108988d7ee31fb5b6a8415efd loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 06:14:17] 8e0ef3142b6ec3e872a9c3f59a22cfc220ac1c6256dbbf9b9ba81ea141aad109 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 07:03:06] 8e500076f1c74973c83bacde9983f5ee5932a87dc00bcbc18d2fc533d0baa719 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 07:40:58] 9a9827fee5d2e23d9cd9d1c278c6e8eeb16c998e47c22da526f6b7a8c7f4c0d5 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 08:05:42] af2248f818f3ee5e9de80037b3e4ac9c056439a353d806423e8db95e6f42c969 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 08:18:31] Sample=af2524152bf576eb34ba421ce75ba3070d02864753be6ab332a32644c4bf871f Loop=1 H=2 O=6 cumH=2 cumO=6
+"The sample interacted heavily with vaultcli.dll, calling VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem, VaultCloseVault, and VaultFree…" — these API calls are not present in the provided JSON API list. — remove or qualify as unobserved.
+"The sample loaded numerous system and third‑party DLLs including … vaultcli.dll …" — vaultcli.dll does not appear in the JSON API calls list. — remove mention of vaultcli.dll loading.
+======================================================================
+
+======================================================================
+[2026-05-10 08:19:51] Sample=af2524152bf576eb34ba421ce75ba3070d02864753be6ab332a32644c4bf871f Loop=2 H=2 O=0 cumH=4 cumO=6
+"WinSCP" — not present in the file list or any other JSON fields. — remove reference.
+"Firefox" — no Chrome/Firefox login data files appear in the file list; only Chromium‑based browsers are listed. — remove reference.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 08:21:12] af2524152bf576eb34ba421ce75ba3070d02864753be6ab332a32644c4bf871f loops=3 H=4 O=6 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 08:35:22] Sample=b02c1dc5058c6e1e30e2400cb3cf42e4e542f45a78358fea916f44cb7868cc2c Loop=2 H=2 O=3 cumH=2 cumO=3
+"The sample interacts heavily with the registry, querying keys under HKEY_LOCAL_MACHINE and HKEY_CURRENT_USER that enumerate installed browsers (Firefox, Chrome, Edge‑related forks, Opera, Vivaldi, etc.), FTP clients (FileZilla, WinSCP/KiTTY, Bitvise, NCH products), and email or messaging programs (Outlook, IncrediMail, Postbox, Thunderbird, Pidgin, Skype)." — The JSON registry keys list many browsers and FTP/email tools but do not include any Edge‑related forks nor the Pidgin client. — Remove mention of Edge‑related forks and Pidgin.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 08:36:41] b02c1dc5058c6e1e30e2400cb3cf42e4e542f45a78358fea916f44cb7868cc2c loops=3 H=2 O=3 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 09:02:37] Sample=b16bbf8224266d5f064c16c846c072b1a966629265563483089fb698693a6595 Loop=2 H=1 O=0 cumH=1 cumO=3
+"It copied itself to the user’s AppData\Local\dmibody directory" — the JSON lists the file dmibody.exe in that directory but does not record a copy operation. — Revised to state that dmibody.exe is present in the directory without asserting a copy action.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 09:04:05] b16bbf8224266d5f064c16c846c072b1a966629265563483089fb698693a6595 loops=3 H=1 O=3 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 09:26:23] Sample=b1d319ea890d57fed31d76c948b77b54e0796b0deb0472bc530a8813117adadb Loop=1 H=1 O=0 cumH=1 cumO=0
+"The sample accessed netapi32.dll and samlib.dll functions such as NetUserGetInfo, SamConnect, SamOpenUser, SamQueryInformationUser, SamGetGroupsForUser, and SamGetAliasMembership…" — NetUserGetInfo is not listed under netapi32.dll in the JSON (it appears only under samlib.dll). — The statement should be corrected to remove the reference to NetUserGetInfo from netapi32.dll.
+======================================================================
+
+======================================================================
+[2026-05-10 09:28:11] Sample=b1d319ea890d57fed31d76c948b77b54e0796b0deb0472bc530a8813117adadb Loop=2 H=2 O=1 cumH=3 cumO=1
+"derived from its own hash, a technique often used to avoid detection." — The JSON only records the executed file path; it does not state that the filename was derived from the hash. — Remove or rephrase as an observation rather than a fact.  
+"The latter likely enforcing single‑instance execution." — The purpose of the mutex named 14E11E0BF783BCDB0BD10C30 is not described in the JSON; the inference about single‑instance enforcement is not supported. — Omit the speculative purpose.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 09:29:40] b1d319ea890d57fed31d76c948b77b54e0796b0deb0472bc530a8813117adadb loops=3 H=3 O=3 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 09:51:12] Sample=b2f979ad4f267f4da47d3f34c239667bdc9087d84dc7178d45f1abadd74d0c61 Loop=2 H=2 O=2 cumH=2 cumO=2
+“The sample also accessed rasphone.pbk files under the user’s Network Connections\Pbk directories.” — The JSON only lists the pbk file paths; it does not indicate that the sample accessed them. — Removed or qualified as “paths were present in the file list.”  
+“The sample also wrote to C:\Users\comp\AppData\Roaming\Microsoft\Windows\Themes\slideshow.ini.” — The JSON records the existence of slideshow.ini but provides no evidence of a write operation. — Changed to “the file was observed in the file list.”
+======================================================================
+
+======================================================================
+[2026-05-10 09:53:01] Sample=b2f979ad4f267f4da47d3f34c239667bdc9087d84dc7178d45f1abadd74d0c61 Loop=3 H=0 O=1 cumH=2 cumO=3
+(no details)
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 09:54:22] b2f979ad4f267f4da47d3f34c239667bdc9087d84dc7178d45f1abadd74d0c61 loops=4 H=2 O=3 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 10:19:20] b41af3e559c7e5f83d78ec176f080cc1aa0ae4759ef9e511d48eead6d73c45f6 loops=3 H=0 O=1 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 10:44:41] Sample=b46461de52e8003b070e84919918c16f89f454f802495e77785c22ee7f4303a4 Loop=3 H=1 O=0 cumH=1 cumO=3
+"It then creates the directory C:\Users\comp\AppData\Local\cplfsi\, copies itself as cplfsi.exe and launches it with the argument --7e96ca0a." — The JSON provides the presence of the file C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe and a command line launching it with “--7e96ca0a”, but it contains no evidence of a directory‑creation or file‑copy operation. — Remove the creation/copy claim; state that the executable is observed in that path and subsequently executed with the given argument.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 10:45:54] b46461de52e8003b070e84919918c16f89f454f802495e77785c22ee7f4303a4 loops=4 H=1 O=3 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 10:58:54] Sample=b5741dfcf52fb76a1b343dd9f44af33e74fad08580a950c1a1351650afbe69df Loop=2 H=2 O=145 cumH=2 cumO=148
+"Edge" — the JSON does not contain any registry keys or references to Microsoft Edge — remove reference to Edge browser.  
+"No standard Run/RunOnce keys or scheduled tasks were observed in the captured window" — the JSON provides no information about Run/RunOnce keys or scheduled tasks; this claim cannot be supported — remove this statement.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 10:59:56] b5741dfcf52fb76a1b343dd9f44af33e74fad08580a950c1a1351650afbe69df loops=3 H=2 O=148 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 11:22:11] Sample=b5d75052f057833b4708082e3c9d4af90e131dde4bbfbc00e457eb48eff81747 Loop=1 H=1 O=3 cumH=1 cumO=3
+"and Co" — the report references an unfinished API name “Co”; the JSON only lists EXECUTION‑tagged APIs such as CoCreateInstance, not a generic “Co”. — remove the fragment or replace with the correct API name.
+======================================================================
+
+======================================================================
+[2026-05-10 11:23:22] Sample=b5d75052f057833b4708082e3c9d4af90e131dde4bbfbc00e457eb48eff81747 Loop=2 H=1 O=1 cumH=2 cumO=4
+"The sample ... no files were written beyond the temporary executable itself." — The JSON lists many file paths accessed and created (system DLLs, registry files, etc.), so files other than the temporary executable were indeed referenced. — Corrected to reflect that multiple system files were accessed.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 11:24:34] b5d75052f057833b4708082e3c9d4af90e131dde4bbfbc00e457eb48eff81747 loops=3 H=2 O=7 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 11:47:15] Sample=b668deb0a4799297cfbcccaa0379f2c582b53db9343c44304186694594a56f87 Loop=2 H=1 O=0 cumH=1 cumO=0
+"The sample created three mutexes: Local\ZoneAttributeCacheCounterMutex, Local\ZonesCacheCounterMutex and Local\ZonesLockedCacheCounterMutex, all linked to IE zone security." — The JSON lists the three mutexes but does not indicate any relationship to Internet Explorer zone security. The phrase about being “linked to IE zone security” is not supported. — Removed the unsupported linkage statement.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 11:49:33] b668deb0a4799297cfbcccaa0379f2c582b53db9343c44304186694594a56f87 loops=3 H=1 O=3 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 12:25:01] b70a9430d34480086aa923c9e4e17b5b269da9f0d1498afd3ef49a28cb384dbe loops=3 H=0 O=10 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 12:44:01] Sample=b715d19c914461ab27fb15991e4d6301108b2f9cea903a339d13d38492c034ca Loop=1 H=2 O=1 cumH=2 cumO=1
+"The sample did load dhcpcsvs.dll and called DhcpRequestParams" — the JSON records the API call as dhcpcsvc.dll.DhcpRequestParams; the DLL name is misspelled. — corrected to reference dhcpcsvc.dll.DhcpRequestParams.  
+"It invoked RasConnectionNotificationW from rasapi32.dll" — there is no RasConnectionNotificationW entry in the captured API calls. — the statement is removed.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 12:46:47] b715d19c914461ab27fb15991e4d6301108b2f9cea903a339d13d38492c034ca loops=3 H=2 O=2 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 13:00:50] b820de7dfc76246d3f0eb12130452be4a20e735b71bbc5f64ff2e6b69a3c0a94 loops=3 H=0 O=1 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 13:41:52] b91b9ad8eb73c6e0376c1b190a3f407ff37b0cd10db095f9a42e419546c64e91 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 14:04:04] Sample=b97b00a0a2262a1c291a2e8beb1e358c1984d2389d32577072e5c8b841ca98b6 Loop=1 H=4 O=0 cumH=4 cumO=0
+"The Zone.Identifier alternate data stream on dmibody.exe is accessed, which typically records the zone of origin for downloaded files." — Access operation is not recorded; only the presence of the ADS is in the file list. — Remove the claim of access.  
+"The sample interacts with network-related configuration through registry keys under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad and ... reading and writing Web Proxy Auto-Discovery protocol settings." — JSON only shows the keys; no read/write activity is captured. — Rephrase to state the keys are present.  
+"The sample also accesses rasphone.pbk at C:\Users\comp\AppData\Roaming\Microsoft\Network\Connections\Pbk\rasphone.pbk and its hidden counterpart, suggesting inspection or modification of dial‑up and VPN connection profiles." — No access operation is logged; only the file paths appear. — Remove the implication of inspection/modification.  
+"which may support debugging of its own network‑related operations." — The purpose of the tracing keys is not indicated in the JSON. — Remove speculative purpose.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 14:07:18] b97b00a0a2262a1c291a2e8beb1e358c1984d2389d32577072e5c8b841ca98b6 loops=3 H=4 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 14:48:56] b9de48a059855332c75f037c598c037c915e6b569c0ea422b67b331b64f452f9 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 15:11:56] Sample=ba46a502a63a397975c8b657d75be19de1dca6283f6cc29ed3622cd2c4355a72 Loop=1 H=1 O=2 cumH=1 cumO=2
+"file named msptermtangent.exe was also observed at C:\Users\comp\Local\msptermtangent\msptermtangent.exe" — the JSON lists the path as C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe. The corrected location is under the AppData\Local directory, not a direct Local folder.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 15:15:23] ba46a502a63a397975c8b657d75be19de1dca6283f6cc29ed3622cd2c4355a72 loops=3 H=1 O=2 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 15:37:58] Sample=ba95ae0858658ed7bee792b49e2e0fb4d8153e313717bbc58232613a2e4bb439 Loop=1 H=1 O=2 cumH=1 cumO=2
+"The App Paths key was set for the original BA95AE0858658ED7BEE7.exe binary." — The JSON only lists the App Paths registry keys; it does not indicate that the sample wrote or modified them. The statement insinuates a write action that is not supported. — Revised to note that the key exists in the registry without claiming it was set by the sample.
+======================================================================
+
+======================================================================
+[2026-05-10 15:39:51] Sample=ba95ae0858658ed7bee792b49e2e0fb4d8153e313717bbc58232613a2e4bb439 Loop=2 H=2 O=1 cumH=3 cumO=3
+"Network‑related functions such as RasConnectionNotificationW, DhcpRequestParams and GetAdaptersAddresses are imported but not exercised during the captured run." — RasConnectionNotificationW does not appear in the imported API list, and the telemetry does not indicate whether any of the listed functions were actually executed. — Remove RasConnectionNotificationW and the claim about non‑execution; keep only the functions that are present.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 15:41:22] ba95ae0858658ed7bee792b49e2e0fb4d8153e313717bbc58232613a2e4bb439 loops=3 H=3 O=3 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 16:03:43] Sample=bb136757318edf6f52fa320ac6f5abf91c18b54531c825f722b3abe29da9acce Loop=1 H=1 O=0 cumH=1 cumO=0
+"The first is associated with the print spooler subsystem" — the JSON only lists the mutex name; no information links it to the print spooler. — Removed or rephrased.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 16:06:54] bb136757318edf6f52fa320ac6f5abf91c18b54531c825f722b3abe29da9acce loops=3 H=1 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 16:49:04] bca78d1a554b220f1c96cd547c7ec685cbaa5b667b012e14fff46d79670cf654 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 17:31:48] be7a944c184dcaa69ddae95a96da2ad316bc20f4e53d0521845f8f098a12ce9f loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-10 17:55:03] Sample=bf72c0eed00fc773f5978ebc1b28636436c1477962bf5feecbd13a6697256e70 Loop=1 H=2 O=3 cumH=2 cumO=3
+“...observed via RasConnectionNotificationW...” — the JSON does not contain any Rasapi32.dll API calls, therefore this reference is unsupported. — remove reference to RasConnectionNotificationW.  
+“One hypothesis is that the sample writes to a Run key or similar autostart registry location to achieve persistence across reboots.” — specific registry values or Run‑key writes are not present in the telemetry; the statement is speculative and not supported. — remove hypothesis about Run key.
+======================================================================
+
+======================================================================
+[2026-05-10 17:56:23] Sample=bf72c0eed00fc773f5978ebc1b28636436c1477962bf5feecbd13a6697256e70 Loop=2 H=2 O=1 cumH=4 cumO=4
+"The sample copied cplfsi.exe into the user’s Local\AppData directory" — the JSON lists the file cplfsi.exe but provides no evidence of a copy operation. — Removed.
+"Registry keys under HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad were accessed, indicating a query of proxy auto‑discovery settings." — No registry keys from this path appear in the JSON. — Removed.
+======================================================================
+
+======================================================================
+[2026-05-10 17:57:54] Sample=bf72c0eed00fc773f5978ebc1b28636436c1477962bf5feecbd13a6697256e70 Loop=3 H=2 O=180 cumH=6 cumO=184
+"No additional processes were observed." — The JSON provides no information about the number of processes observed; the statement cannot be verified. — Remove or qualify the claim. 
+"none of these were executed during the captured window." — Execution of the listed files is not recorded in the JSON; the statement is not supported. — Remove or qualify the claim.
+======================================================================
+
+======================================================================
+[2026-05-10 17:59:35] Sample=bf72c0eed00fc773f5978ebc1b28636436c1477962bf5feecbd13a6697256e70 Loop=4 H=1 O=0 cumH=7 cumO=184
+"The sample invokes several anti‑analysis APIs marked as EVASION: IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, Sleep, and GetForegroundWindow. Memory is allocated via VirtualAlloc. System version information is queried with GetVersionExA." — all supported by JSON.  
+"Cryptographic functions from cryptsp.dll (CryptAcquireContextA/W, CryptCreateHash, CryptEncrypt, CryptDecrypt, etc.) are imported" — CryptDecrypt is **not** present in the import list; it was hallucinated. — correction: remove reference to CryptDecrypt.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-10 18:01:02] bf72c0eed00fc773f5978ebc1b28636436c1477962bf5feecbd13a6697256e70 loops=5 H=7 O=186 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 18:43:53] c1b48a4da98bf557f446dc4f2ce4cc4a6b46e5ba1eac708689fff336207ca4f9 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 19:28:14] c32c1ceda1b38b81302c24f48229740ba75514d9582eb2d300a360db7a1082d3 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 20:13:13] c521c934024c78007d2e7feec3db2f4c432fd8b1ea25a609da3c1e08f5db86ed loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 20:51:47] c755118e09d908e2660b47783443128f3a37abe9fe7167d6af38844bdff3b55a loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 21:34:20] c8530e1f5379566c237c3d72564937d24e933b2bec4f2b93883b7b2d655678aa loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 22:18:01] c9df84d807584f2d8981fbab81d229a76db273bdca704defe20d7d93ff425738 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 23:12:36] c9e66fcf51841fd029c48aeab57d90578c401ed1dc4ce93b1ab6df2fb1ccd36e loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-10 23:48:20] fd3436c95d52dbbbc7cd1de5d7c072ba811c5065387625a5d50bd12c70c0abdc loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 00:19:26] fdac99a6c4e3785b3aee9f7f3d22b5bfe6bd8123d97e407bdd6c9c6e4881bd0a loops=3 H=0 O=4 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 00:57:07] ffb58c4b9b6a6f4acf5eae28d9ea7c8c673eb384fc131419abd0c711b34a06e1 loops=3 H=0 O=0 valid=YES
+######################################################################

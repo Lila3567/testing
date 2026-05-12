@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 fa241354912ef9b3ea56f48b17e0aeabf794bdde3b2773b1355950c0efcca797 is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x000b3bcc. The file imports 462 functions and contains suspicious sections named CODE, DATA, BSS, and .tls. The binary was observed executing from the path C:\Users\comp\AppData\Local\Temp\FA241354912EF9B3EA56.exe, launched via a command referencing the same directory. The file type and machine type fields are empty in the telemetry.
+
+2. Behavioral Analysis
+
+The process executed from a temporary directory and created a mutex named 14E11E0BF783BCDB0BD10C30. It started the VaultSvc service. Registry activity was extensive, with reads and queries targeting locale and language configuration keys under HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Nls, font and language pack keys under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion, and cryptography‑related keys including MachineGuid. The process also queried numerous software‑specific registry paths associated with browsers such as Firefox, Chrome, Safari, SeaMonkey, and others, as well as email clients, FTP applications, and messaging software. Two registry keys were observed under HKEY_CURRENT_USER with the path http://mtdsl.us/slamit/solkolwise/fre.php, one of which includes a subkey named BF783B. The process accessed files belonging to numerous browser applications, targeting Login Data and Web Data databases across Chrome, Vivaldi, Opera, Yandex, CocCoc, and many others. It also accessed FTP client configuration files for FileZilla, WinRAR, SmartFTP, and similar applications, as well as email client data and note‑taking application files. The process copied the system DLL NETAPI32.DLL from System32 to the local Temp directory. It created a directory at C:\Users\comp\AppData\Roaming\BF783B containing a lock file BCDB0B.lck and an executable BCDB0B.exe. API calls spanned registry enumeration, cryptographic operations including CryptAcquireContextW, CryptCreateHash, CryptImportKey, and CryptDecrypt, GDI rendering functions, window management, and memory allocation via VirtualAlloc and VirtualProtect. The process called GetTickCount and Sleep, and used FindWindowA and GetForegroundWindow.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network‑related DLLs were observed in this telemetry. The registry key path containing http://mtdsl.us/slamit/solkolwise/fre.php was written to the registry but no corresponding network connection was recorded. Network interaction was not observed in this telemetry.
+
+4. Persistence and Execution Assessment
+
+The process created a subdirectory under AppData\Roaming named BF783B and placed an executable BCDB0B.exe within it alongside a lock file. One hypothesis is that this file placement could support continued execution, though no autostart registry keys, scheduled tasks, or created services were observed in the telemetry. The started service VaultSvc is a legitimate Windows service and its relevance to persistence is unclear from the available data. No traditional persistence mechanisms such as Run keys or startup folder modifications were recorded.
+
+5. Uncertainty and Observational Limits
+
+The absence of network telemetry means it is unknown whether the sample attempted connections that were blocked or not captured. The purpose of the registry key containing the HTTP URL is ambiguous without additional context. The relationship between the copied system DLL NETAPI32.DLL in the Temp directory and the main process behavior is not fully clear. The contents and origin of the BCDB0B.exe file placed in the BF783B directory were not analyzed. Static analysis of the PE overlay, deeper inspection of the cryptographic operations, and dynamic execution with network capture would help clarify the sample's intent and capabilities.

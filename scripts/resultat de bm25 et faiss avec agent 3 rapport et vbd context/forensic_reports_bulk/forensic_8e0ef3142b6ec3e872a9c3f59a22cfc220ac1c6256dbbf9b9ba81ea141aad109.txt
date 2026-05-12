@@ -1,0 +1,5 @@
+Executive Overview
+The sample has SHA256 8e0ef3142b6ec3e872a9c3f59a22cfc220ac1c6256dbbf9b9ba81ea141aad109. The PE is unsigned and shows a checksum mismatch (reported 0x00030455, actual 0x0006fdbd). No suspicious sections or overlay were detected. It imports 453 functions, many from MSVBVM60.DLL, indicating a Visual Basic 6 binary. The sample runs commands to stop and delete the Windows Defender service and disables real‑time monitoring via PowerShell.
+
+Behavioral Analysis
+The executable issues the following command lines: “/c sc stop WinDefend”, “/c sc delete WinDefend”, and “/c powershell Set‑MpPreference -DisableRealtimeMonitoring $true”, executed both via cmd.exe (system32 and SysWOW64) and directly. API calls marked EVASION include kernel32.dll.IsDebuggerPresent and ntdll.dll.NtQueryInformationProcess. INJECTION calls such as kernel32.dll.VirtualAlloc, VirtualProtect, and GetProcAddress indicate memory

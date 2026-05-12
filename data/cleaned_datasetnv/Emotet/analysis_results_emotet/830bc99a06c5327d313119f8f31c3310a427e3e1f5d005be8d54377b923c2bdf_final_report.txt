@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 830bc99a06c5327d313119f8f31c3310a427e3e1f5d005be8d54377b923c2bdf is an unsigned PE file that shows a checksum mismatch: the reported checksum is 0x0009998b while the actual computed checksum is 0x00099aaa. The binary imports 696 functions and has an overlay of 0x0000011f bytes. No suspicious sections were identified. Execution was observed from the user's Temp directory, after which a second executable was launched from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample ran as "830BC99A06C5327D3131.exe" from C:\Users\comp\AppData\Local\Temp\ with the argument "--adb16f41". It then started "dmibody.exe" from C:\Users\comp\AppData\Local\dmibody\ with the argument "--95f1de16". A third file, "msptermtangent.exe", was found at C:\Users\comp\AppData\Local\msptermtangent\ but no execution command was recorded for it. The process created three mutexes: "Global\I5C3A8244", "Global\M5C3A8244", and "IESQMMUTEX_0_208". Extensive registry activity was observed, with many keys accessed under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\ related to file extensions, COM classes, interface registrations, and shell configuration. Two registry calls were tagged as persistence‑related: RegCreateKeyExA and RegSetValueExA from ADVAPI32.dll. The process also accessed keys under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\ that pertain to WPAD proxy detection and connection settings. No services were started or created.
+
+3. System and Network Interaction
+
+No network traffic was captured in this telemetry and no network‑related DLLs were loaded. The process called dhcpcsvc.dll.DhcpRequestParams and iphlpapi.dll.GetAdaptersAddresses, which retrieve DHCP parameters and enumerate network adapters. Tracing registry keys for RASAPI32 and RASMANCS were accessed, indicating interaction with remote‑access service components. The process also called Rasapi32.dll.RasConnectionNotificationW and accessed registry keys for rasphone.pbk dial‑up connection profiles. One hypothesis is that the sample enumerates network configuration to assess connectivity, although no actual network connections were recorded.
+
+4. Persistence and Execution Assessment
+
+The sample placed dmibody.exe in C:\Users\comp\AppData\Local\dmibody\ and registered an AppID key for it at HKEY_CURRENT_USER\Software\Classes\AppID\dmibody.exe. An AppID key for the original sample was also registered at HKEY_CURRENT_USER\Software\Classes\AppID\830BC99A06C5327D3131.exe. The RegCreateKeyExA and RegSetValueExA calls suggest the sample writes values to newly created or opened registry keys. No explicit run‑key, startup‑folder entry, or scheduled‑task registration was observed. Persistence may be achieved through COM registration or manipulation of file‑association keys, given the large number of registry modifications, but this is not confirmed by the captured data. No Windows services were created or started.
+
+5. Uncertainty and Observational Limits
+
+Important gaps remain in this telemetry. No network connections, DNS queries, or HTTP requests were captured, leaving the sample's communication behavior unknown. The contents of files written to disk were not collected, so any dropped payloads cannot be further examined. The msptermtangent.exe file was observed on disk but no execution or API activity was associated with it, making its role unclear. The extensive file‑association registry changes are ambiguous from API telemetry alone. Although VirtualAlloc and VirtualProtect calls were observed, no direct evidence of code injection was captured. Additional dynamic analysis with network simulation, memory forensics, and deeper file‑system monitoring would help clarify the sample's full capabilities and intent.

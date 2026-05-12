@@ -1,0 +1,32 @@
+1. Executive Overview
+
+The sample with SHA256 af8f14fbb0f4c60864151a0d020500e7e5e634b61ecbbb40ac6921890ce502d4 is an unsigned PE file exhibiting a checksum mismatch between the reported value 0x000a6b11 and the actual computed value 0x000a6b56. The file contains a suspicious section named ".didat" and has an overlay of 0x45 bytes. The import table references 716 functions. The binary was observed executing from the user's Temp directory under a name derived from its own hash, and subsequently spawned a second process from a newly created directory.
+
+2. Behavioral Analysis
+
+The sample executed as "C:\Users\comp\AppData\Local\Temp\AF8F14FBB0F4C6086415.exe" with the command‑line argument "--9fe07e61". It then created a directory at "C:\Users\comp\AppData\Local\dmibody\" and placed a file named "dmibody.exe" there, which was subsequently executed with the argument "--95f1de16". A file named "msptermtangent.exe" was also observed at "C:\Users\comp\AppData\Local\msptermtangent.exe". The process created three mutexes: "Global\I5C3A8244", "Global\M5C3A8244", and "IESQMMUTEX_0_208". No services were started or created.
+
+The API call set is extensive. Notable categories include:
+- KERNEL32.dll functions for file operations, memory management, process and thread manipulation, and string handling.
+- ADVAPI32.dll registry manipulation (RegCreateKeyExA, RegSetValueExA, RegDeleteKeyA, RegDeleteTreeA, etc.).
+- GDI32.dll calls for device context and drawing operations (83 functions).
+- USER32.dll calls for window management and messaging (148 functions).
+- OLEAUT32.dll SafeArray and Variant operations (48 functions).
+- winspool functions for printer management (95 functions).
+- Cryptographic functions from cryptsp.dll (CryptAcquireContextA, CryptCreateHash, CryptEncrypt, CryptExportKey, CryptGenKey, CryptImportKey).
+- System information queries such as IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, and GetForegroundWindow.
+- COM‑related APIs from ole32.dll (CoCreateInstance, CoInitializeEx, CoRegisterClassObject).
+
+The registry activity spans many file‑extension associations under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE, as well as explorer policy keys, internet settings, tracing configuration for dmibody under RASAPI32 and RASMANCS, and shell folder configuration.
+
+3. System and Network Interaction
+
+No network activity was recorded; both the network and network_dlls arrays are empty. The process accessed registry keys related to internet settings, including WPAD configuration under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad and DefaultConnectionSettings, but no outbound connections or DNS queries were observed. Calls to dhcpcsvc.dll.DhcpRequestParams, iphlpapi.dll.GetAdaptersAddresses, and rasapi32.dll.RasConnectionNotificationW were made, likely for local network configuration enumeration.
+
+4. Persistence and Execution Assessment
+
+The sample demonstrated execution by spawning "dmibody.exe" from a newly created AppData\Local directory. Registry modification capabilities are evident through RegCreateKeyExA and RegSetValueExA, both tagged as persistence‑related in the telemetry, and the key "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\AF8F14FBB0F4C6086415.exe" was accessed, a known persistence location. No services were created or started, and no explicit run‑key entries were observed within the captured window. It is possible that persistence mechanisms are implemented by the secondary binary dmibody.exe or that they were not triggered during this observation period.
+
+5. Uncertainty and Observational Limits
+
+Key aspects remain unclear. No network traffic was captured, so external communication cannot be confirmed. The contents of files created in the dmibody directory and the msptermtangent.exe file were not analyzed. The purpose of the extensive registry enumeration across hundreds of file extensions is ambiguous from API calls alone. While the sample includes APIs that enable code injection (VirtualAlloc, VirtualProtect, CreateThread, GetProcAddress), no direct injection behavior was observed in this trace. Additional static analysis of embedded resources and extended dynamic analysis with simulated network environments would help clarify the sample’s full capabilities and intent.

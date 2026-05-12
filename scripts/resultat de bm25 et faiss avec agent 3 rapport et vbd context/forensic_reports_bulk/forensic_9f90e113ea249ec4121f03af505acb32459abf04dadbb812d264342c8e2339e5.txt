@@ -1,0 +1,26 @@
+1. Executive Overview
+The sample hashes to 9f90e113ea249ec4121f03af505acb32459abf04dadbb812d264342c8e2339e5. It is an unsigned PE file with a checksum mismatch (reported 0x00000000, actual 0x000a282e) and suspicious section names CODE, DATA, BSS, .tls. The file_type and machine_type fields are empty. Execution was observed from C:\Users\comp\AppData\Local\Temp\9F90E113EA249EC4121F.exe, a typical temporary drop location.
+
+2. Behavioral Analysis
+The telemetry records the command "C:\Users\comp\AppData\Local\Temp\9F90E113EA249EC4121F.exe" being executed. The sample accessed ENU and EN resource files in the same temporary folder. It wrote a DLL named fI6z3vZ0NKthMsuNT03uy6.dll to many directories (System32, wbem, PowerShell, PuTTY, Python installations, etc.), reflecting an attempt to locate a loadable path. A mutex 14E11E0BF783BCDB0BD10C30 was created to enforce single‑instance execution. The VaultSvc service was started, giving the sample access to the Windows Credential Vault.
+
+Registry activity touched keys related to browsers (Firefox, Safari, SeaMonkey, Vivaldi, Yandex, etc.), FTP clients (FileZilla, PuTTY, KiTTY, Total Commander, SmartFTP, FlashFXP), email clients (Thunderbird, Outlook, Postbox, IncrediMail), and many other applications. The MachineGuid key under HKLM\SOFTWARE\Microsoft\Cryptography was read.
+
+Key API calls observed:
+- INJECTION: kernel32.dll.CreateThread, kernel32.dll.VirtualAlloc
+- EXECUTION: kernel32.dll.GetProcAddress, kernel32.dll.LoadLibraryA
+- DISCOVERY: kernel32.dll.GetSystemInfo, kernel32.dll.GetVersionExA
+- EVASION: kernel32.dll.GetTickCount, kernel32.dll.Sleep, user32.dll.FindWindowA, user32.dll.GetForegroundWindow
+- Cryptographic: cryptsp.dll.CryptAcquireContextW, CryptCreateHash, CryptDecrypt, CryptHashData, CryptImportKey, CryptReleaseContext, CryptSetKeyParam
+- Credential Vault: vaultcli.dll.VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem
+
+The PE header reports 453 imported functions; no overlay is present.
+
+3. System Interaction
+No network activity or network‑related DLLs were observed (both network arrays are empty). The sample accessed a large collection of credential stores: browser Login Data and Web Data files for many browsers, FTP session files, email configuration files, and note‑taking data (Sticky Notes, NoteFly, Notezilla). It also read C:\Windows\Fonts\staticcache.dat and other miscellaneous files, indicating broad data gathering.
+
+4. Persistence and Execution Assessment
+A copy of a component was written to C:\Users\comp\AppData\Roaming\BF783B\BCDB0B.exe together with a lock file BCDB0B.lck, providing a staging location that could be used for later execution. The BF783B path appears in the captured registry keys, suggesting potential future auto‑start configuration. No new services were created and no Run‑key modifications were observed.
+
+5. Observational Limits
+The telemetry contains no network traces, so any exfiltration method remains unseen. It is not confirmed whether the DLL writes succeeded or were merely probed. Cryptographic operations are logged, but the specific data and keys are not captured. Additional monitoring (network capture, memory analysis, extended filesystem logging) is required to fully resolve the sample’s post‑execution objectives.

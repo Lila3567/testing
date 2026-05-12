@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 16f4c8a0e494656b302fff8165be5fd9fd0c4c145763ec5ed49e47ddba655f9c is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value (0x000cac7f) and the actual computed value (0x000cae39). The file contains an overlay of 0x000001ba bytes and imports 807 functions across multiple DLLs. No suspicious sections were identified. The binary was observed executing from the user's Temp directory and subsequently launching a second‑stage executable from a newly created AppData subdirectory.
+
+2. Behavioral Analysis
+
+The sample executed as "C:\Users\comp\AppData\Local\Temp\16F4C8A0E494656B302F.exe" with the command‑line argument "--9d155053". It then created and executed "C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe" with the argument "--7e96ca0a". The process created manifest, config, and Zone.Identifier files alongside both executables. A file at "C:\Users\comp\AppData\Local\dmibody\dmibody.exe" was also observed in the file list. The process created three mutexes: "Global\I5C3A8244", "Global\M5C3A8244", and "IESQMMUTEX_0_208". Extensive registry interaction was observed, with hundreds of keys accessed under HKEY_CLASSES_ROOT, HKEY_LOCAL_MACHINE, and HKEY_CURRENT_USER, predominantly related to file extension associations, shell configuration, and system settings. Registry keys under the "cplfsi" name were accessed for tracing configuration including file and console tracing parameters. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network‑related DLLs were loaded. The process called iphlpapi.dll.GetAdaptersAddresses and dhcpcsvc.dll.DhcpRequestParams, which retrieve network adapter information and DHCP parameters respectively. The rasapi32.dll.RasConnectionNotificationW function was called to register for RAS connection notifications. Several registry keys under Internet Settings were accessed, including WPAD proxy detection values and connection settings. The process also called setupapi.dll functions CM_Get_Device_Interface_List_ExW and CM_Get_Device_Interface_List_Size_ExW to enumerate device interfaces. Despite these API calls, no actual network connections, DNS queries, or HTTP requests were recorded.
+
+4. Persistence and Execution Assessment
+
+The sample placed a copy of itself as "cplfsi.exe" in "C:\Users\comp\AppData\Local\cplfsi\" and executed it, suggesting a self‑replication pattern to a less conspicuous location. The registry key "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\App Paths\16F4C8A0E494656B302F.exe" was accessed, which is commonly used for application path resolution. However, no explicit auto‑run registry keys, scheduled tasks, or service installations were observed in this telemetry. One hypothesis is that persistence may rely on the replicated executable being triggered through a mechanism not captured during the observation window. Another hypothesis is that the mutexes serve as single‑instance guards rather than persistence mechanisms.
+
+5. Uncertainty and Observational Limits
+
+Several important aspects remain unresolved. No network connections were recorded despite the presence of network‑related API calls, suggesting either that network activity was blocked, deferred, or occurred outside the capture window. The purpose of the extensive file association registry enumeration is unclear from this telemetry alone. The relationship between the original sample, cplfsi.exe, and dmibody.exe is not fully established. No process injection activity was directly observed despite the presence of VirtualAlloc, VirtualProtect, and CreateThread calls. Additional dynamic analysis with extended execution time, network capture, and memory forensics would help clarify the sample's full capabilities and intent.

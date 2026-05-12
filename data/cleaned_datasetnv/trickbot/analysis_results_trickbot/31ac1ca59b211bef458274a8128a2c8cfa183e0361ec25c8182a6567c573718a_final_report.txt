@@ -1,0 +1,34 @@
+1. Executive Overview
+
+The sample with SHA256 31ac1ca59b211bef458274a8128a2c8cfa183e0361ec25c8182a6567c573718a is an unsigned PE file exhibiting a checksum mismatch between the reported value 0x0009a601 and the actual computed value 0x0009a653. The file contains an overlay of 0x52 bytes and imports 698 functions across multiple DLLs. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry.
+
+2. Behavioral Analysis
+
+The sample executed from C:\Users\comp\AppData\Local\Temp\31AC1CA59B211BEF4582.exe with the command‑line argument --3fdf4cd1. It subsequently launched C:\Users\comp\AppData\Local\dmibody\dmibody.exe with the argument --95f1de16. A third file, msptermtangent.exe, was observed at C:\Users\comp\AppData\Local\msptermtangent.exe. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+API calls observed include:
+- ADVAPI32.dll: RegCreateKeyExA, RegSetValueExA, RegOpenKeyExA, RegQueryValueExA, RegDeleteKeyA, RegDeleteValueA, RegEnumKeyA.
+- KERNEL32.dll: GetProcAddress, LoadLibraryA, VirtualAlloc, VirtualProtect, IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, Sleep, GetSystemInfo, GetVersionExA, CopyFileA.
+- CRYPTSP.dll: CryptAcquireContextW, CryptCreateHash, CryptDeriveKey, CryptEncrypt, CryptExportKey, CryptGenRandom, CryptHashData, CryptImportKey, CryptReleaseContext.
+- OLE32.dll: CoCreateInstance, CoInitializeEx, CoUninitialize, OleInitialize, OleRun, OleUninitialize and related COM functions.
+- WINSPool.drv: OpenPrinterA, OpenPrinterW, ClosePrinter, DocumentPropertiesA, DocumentPropertiesW, GetPrinterW, SetPrinterW, StartDocPrinterW, AddPrinterW, AddPrinterDriverExW, EnumPrintersW and other printer‑related functions.
+- GDI32.dll: StartDocA, EndDoc, StartPage, EndPage, BitBlt, CreateCompatibleDC, CreateDCA, CreateFontA, CreateFontIndirectA, SelectObject, TextOutA, ExtTextOutA, StretchDIBits and other graphics functions.
+- USER32.dll: CreateWindowExA, SetWindowsHookExA, GetForegroundWindow, SetForegroundWindow, MessageBoxA, SetCursorPos and other user‑interface functions.
+
+Registry keys accessed include:
+HKEY_CURRENT_USER\Software\Classes\AppID\dmibody.exe,
+HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\dmibody_RASAPI32,
+HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\dmibody_RASMANCS,
+and numerous file‑extension handler keys under HKEY_CLASSES_ROOT\SystemFileAssociations and HKEY_LOCAL_MACHINE\SOFTWARE\Classes. Internet settings keys under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad were also accessed.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network‑related DLLs were loaded and no domains, URIs, or IP addresses were recorded. Functions dhcpcsvc.dll.DhcpRequestParams, iphlpapi.dll.GetAdaptersAddresses, and rasapi32.dll.RasConnectionNotificationW were called, indicating queries of network adapter information, but no outbound connections were captured.
+
+4. Persistence and Execution Assessment
+
+No services were started or created during execution, and no registry run keys were observed. The sample launched dmibody.exe from the AppData\Local\dmibody directory; the presence of this secondary executable and its associated manifest and config files suggests a possible foothold via file placement. Persistence mechanisms may not have been triggered within the sandbox time window.
+
+5. Uncertainty and Observational Limits
+
+The telemetry does not include network traffic captures, so any outbound communication remains unknown. The contents of files written to disk, including dmibody.exe and msptermtangent.exe, were not analyzed in this report. The purpose of the extensive WINSPool, GDI32, and USER32 API usage cannot be fully determined from call names alone. No direct process‑injection activity was observed, although VirtualAlloc and VirtualProtect were called. Further dynamic analysis with network capture, static analysis of dropped binaries, and memory forensics would help clarify these gaps.

@@ -1,0 +1,19 @@
+Executive Overview
+The examined file has SHA‑256 af2248f818f3ee5e9de80037b3e4ac9c056439a353d806423e8db95e6f42c969. It is unsigned and its PE header reports a checksum of 0x00123df3, matching the computed checksum, indicating no corruption. No suspicious sections or overlay were detected. The binary imports 687 API functions, covering process control, registry manipulation, networking, graphics, and user‑interface components. The telemetry reports empty file_type and machine_type fields, so the architecture cannot be derived from the metadata. Execution began from C:\Users\comp\AppData\Local\Temp\AF2248F818F3EE5E9DE8.exe, a common temporary location for malicious payloads.
+
+Behavioral Analysis
+The sample launched a self‑deletion routine via cmd.exe: 
+"C:\Windows\System32\cmd.exe" /c TimeOut 1 & Del /F "C:\Users\comp\AppData\Local\Temp\AF2248F818F3EE5E9DE8.exe". Additional observed commands are “TimeOut 1” and “cmd /c TimeOut 1 & Del /F …”. A mutex named frenchy_shellcode_005 was created together with three system mutexes: Local\ZoneAttributeCacheCounterMutex, Local\ZonesCacheCounterMutex, and Local\ZonesLockedCacheCounterMutex.
+
+Evasion‑related calls include IsDebuggerPresent, QueryPerformanceCounter, Sleep, GetTickCount64, timeGetTime, GetForegroundWindow, and FindWindowW, indicating checks for debugging or analysis environments. Injection‑related calls such as CreateThread, VirtualAlloc, VirtualAllocEx, and WriteProcessMemory demonstrate the ability to allocate memory in the current or remote processes and copy code. Discovery calls retrieve user and system context (GetUserNameW, GetComputerNameW, GetSystemInfo, IsWow64Process, GetVersionExW, GetNativeSystemInfo). Execution calls observed comprise CreateProcessW, LoadLibraryA/W/Ex, GetProcAddress, ShellExecuteExW, ShellExecuteW, and CoCreateInstance, showing capability to start processes and load arbitrary libraries. Persistence‑related calls include RegCreateKeyExW and RegSetValueExW, confirming registry write capability.
+
+System and Network Interaction
+Network‑related DLLs loaded were WSOCK32.dll and WININET.dll. Invoked functions include WSAStartup, accept, listen, bind, recv, send, gethostbyname, connect, InternetOpenW, InternetSetOptionW, HttpOpenRequestW, HttpSendRequestW, InternetOpenUrlW, InternetReadFile, InternetConnectW, HttpQueryInfoW, and InternetQueryOptionW. No network connections, URLs, domains, or IP addresses were captured in the telemetry, suggesting the network stage was not triggered within the observation window.
+
+The sample accessed several system files: C:\Windows\System32\UxTheme.dll.Config, C:\Windows\System32\uxtheme.dll, C:\Windows\SysWOW64\shell32.dll, C:\Windows\SysWOW64\ieframe.dll, C:\Windows\SysWOW64\propsys.dll, and referenced C:\Users\comp\AppData\Local\Temp\ui\SwDRM.dll. It also read files in the Windows Caches folder, including cversions.1.db and related version database files.
+
+Persistence and Execution Assessment
+Registry activity spans many keys, notably under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\SideBySide, Internet Settings, Image File Execution Options, and the Safer\CodeIdentifiers policies. While RegCreateKeyExW and RegSetValueExW were called, the specific values written are not logged, so the exact persistence mechanism cannot be confirmed. No new services were created or started. The presence of the AutoIt v3 registry key (HKEY_CURRENT_USER\Software\AutoIt v3\AutoIt) may indicate an AutoIt‑related component, but its relevance is unclear.
+
+Observational Limits
+Network activity was not observed despite the presence of networking APIs. Registry value changes and any additional payload dropped to disk beyond the listed files are unknown. The self‑deletion step may have curtailed the monitoring period, potentially hiding later stages. Extended runtime, full network capture, and pre/post registry snapshots would be needed to resolve these gaps.

@@ -1,0 +1,23 @@
+Executive Overview
+The sample has SHA‑256 hash b41af3e559c7e5f83d78ec176f080cc1aa0ae4759ef9e511d48eead6d73c45f6. The PE file is digitally signed; both reported and actual checksums are 0x0002b049. An overlay of size 0x00001840 is present. The binary imports 733 API functions. Execution began with the file dropped to %TEMP% as B41AF3E559C7E5F83D78.exe, then copied to C:\Users\comp\AppData\Local\scrnadjust\scrnadjust.exe and launched with a different argument. A second executable named vscmouse.exe is also written to the same directory.
+
+Behavioral Analysis
+Observed command‑line arguments are “--d656a101” for the initial drop and “--232c618a” for the scrnadjust.exe launch. API usage includes:
+- Evasion: CheckRemoteDebuggerPresent, IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, GetSystemTime, Sleep, FindWindowW, GetForegroundWindow.
+- Injection: CreateThread, MapViewOfFile, VirtualAlloc, VirtualAllocEx, VirtualProtect.
+- Discovery: GetSystemInfo, GetVersionExA, GetVersionExW.
+- Execution: CreateProcessW, GetProcAddress, LoadLibraryA, LoadLibraryExW, LoadLibraryW, CoCreateInstance, ShellExecuteW.
+Three global mutexes are created: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208, providing single‑instance control.
+
+System Interaction
+No network activity was recorded; the network and network_dlls arrays are empty. File operations involve creation and access of items in %TEMP%, C:\Users\comp\AppData\Local\scrnadjust, Microsoft\Windows\Caches, Roaming\Microsoft\Windows\Themes, and Roaming\Microsoft\Network\Connections\Pbk. Registry activity spans many keys, notably:
+- Extensive access to file‑extension association keys under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\Classes.
+- Access to Internet Settings\Wpad keys, which affect proxy auto‑configuration.
+- Writes to tracing configuration keys under HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\scrnadjust_RASAPI32 and scrnadjust_RASMANCS.
+- Reads and writes to desktop‑slideshow personalization keys (Interval, Shuffle, AnimationDuration, Flags) under HKEY_CURRENT_USER\Control Panel\Personalization\Desktop Slideshow.
+
+Persistence Assessment
+Persistence is achieved by copying the executable to the user’s Local\AppData\scrnadjust folder and executing it from there. Registry writes using RegCreateKeyExW and RegSetValueExW (both marked PERSISTENCE) target HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\App Paths\B41AF3E559C7E5F83D78.exe, allowing future launches via the App Paths mechanism. No Run/RunOnce keys, new services, or scheduled tasks were observed.
+
+Uncertainty and Observational Limits
+The sandbox execution showed no outbound network traffic, but delayed or condition‑based communications cannot be ruled out. The purpose of the command‑line tokens remains unclear. While many file‑type association keys were accessed, the data does not confirm whether they were modified to register a handler. Longer execution, memory forensics of injected regions, and focused monitoring of evasion logic would provide additional insight.

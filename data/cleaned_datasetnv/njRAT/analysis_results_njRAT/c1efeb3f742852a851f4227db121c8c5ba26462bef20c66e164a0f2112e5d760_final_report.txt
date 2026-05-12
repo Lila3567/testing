@@ -1,0 +1,25 @@
+1. Executive Overview
+
+The sample with SHA256 c1efeb3f742852a851f4227db121c8c5ba26462bef20c66e164a0f2112e5d760 is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x00072aa9. The file contains 655 imported functions and has an overlay region of 0x18c bytes. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry.
+
+2. Behavioral Analysis
+
+The sample executed from C:\Users\comp\AppData\Local\Temp\C1EFEB3F742852A851F4.exe with the command‑line argument --1c4f6456. It subsequently launched C:\Users\comp\AppData\Local\dmibody\dmibody.exe with the argument --95f1de16. A third file, msptermtangent.exe, was observed at C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+API calls spanned multiple categories including registry manipulation through ADVAPI32.dll functions such as RegCreateKeyExA, RegSetValueExA, RegOpenKeyExA, RegQueryValueExA, RegDeleteKeyA, and RegDeleteValueA. GDI32.dll calls included bitmap and device‑context operations such as CreateCompatibleBitmap, CreateCompatibleDC, BitBlt, SelectObject, DeleteDC, and TextOutA. KERNEL32.dll calls included file operations CreateFileA, ReadFile, WriteFile, CopyFileA, DeleteFileA, and MoveFileA, as well as memory management through VirtualAlloc and VirtualFree, and timing via GetTickCount and Sleep. USER32.dll calls included window creation and management through CreateWindowExA, ShowWindow, SetWindowTextA, and message handling via DispatchMessageA and PeekMessageA. The process also called WINSPOOL.DRV functions for printer management, including OpenPrinterA, ClosePrinter, DocumentPropertiesA, AddPrinterW, EnumPrintersW, GetPrinterW, SetPrinterW, AddPrinterDriverExW, and DeletePrinterDriverExW.
+
+COM operations through ole32.dll were observed, including CoInitializeEx, CoCreateInstance, OleInitialize, OleLoad, OleSave, OleRun, and storage‑related calls such as StgCreateDocfile, StgOpenStorage, and CreateStreamOnHGlobal. Cryptographic functions from cryptsp.dll were used, including CryptAcquireContextW, CryptCreateHash, CryptDeriveKey, CryptEncrypt, CryptExportKey, CryptImportKey, and CryptHashData.
+
+Registry keys accessed were extensive, covering HKEY_CLASSES_ROOT file‑association keys for many file extensions, HKEY_LOCAL_MACHINE system configuration keys for NLS locale, font linking, language packs, GRE initialization, and side‑by‑side assembly settings, and HKEY_CURRENT_USER explorer configuration keys including shell state, advanced view settings, desktop slideshow parameters, and Internet settings with WPAD proxy configuration. A key under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\ was observed for the sample executable name. Tracing configuration keys were set for dmibody under RASAPI32 and RASMANCS subkeys.
+
+3. System and Network Interaction
+
+No network activity was recorded in this telemetry. The network and network_dlls arrays are empty. Network‑related API calls such as dhcpcsvc.dll.DhcpRequestParams, iphlpapi.dll.GetAdaptersAddresses, and rasapi32.dll.RasConnectionNotificationW were present, but no outbound connections or DNS queries were captured. Internet settings registry keys under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings were accessed, including WPAD proxy configuration data with decision records for two network identifiers. The sample likely enumerates network configuration for information‑gathering purposes, though no communication was observed.
+
+4. Persistence and Execution Assessment
+
+No services were started or created during the observed execution. The commands field shows the sample launching dmibody.exe from the AppData\Local\dmibody directory, indicating a secondary execution stage. The registry key HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\C1EFEB3F742852A851F4.exe was accessed, a location sometimes used for application registration. While no run‑key modifications or scheduled‑task creation were observed, the sample may employ other persistence mechanisms not captured in this telemetry.
+
+5. Uncertainty and Observational Limits
+
+Several gaps remain in the telemetry. No network connections, DNS queries, or HTTP requests were recorded, leaving the sample’s communication behavior unresolved. File contents read or written are unavailable, so the data processed by ReadFile and WriteFile calls cannot be examined. Registry values set via RegSetValueExA and RegSetValueA were not logged, only the key paths. The purpose of the extensive file‑association enumeration is unclear without value‑level data. The relationship between the initial sample, dmibody.exe, and msptermtangent.exe is not fully established. Further dynamic analysis with full network capture, detailed registry value logging, and file‑content inspection would help clarify these gaps.

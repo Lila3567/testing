@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 8d72d3cf3a04746dd734a2b7522987dbc1c1ee49853259569ddc94f3b035a3e5 is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00139ed2 and the actual computed value of 0x00159f4a. The file contains 679 imports. No suspicious sections were identified and no overlay data was reported. The file was observed executing from the user's temporary directory at C:\Users\comp\AppData\Local\Temp\8D72D3CF3A04746DD734.exe.
+
+2. Behavioral Analysis
+
+The sample launched from its temp directory path and subsequently spawned cmd.exe with a command sequence that invoked timeout.exe to wait one second, then attempted to delete the original sample file via Del /F. This self‑deletion command was observed in multiple variations. The process registered three mutexes: Local\ZoneAttributeCacheCounterMutex, Local\ZonesCacheCounterMutex, and Local\ZonesLockedCacheCounterMutex. No services were started or created. The sample accessed a very large number of registry keys, predominantly under HKEY_LOCAL_MACHINE and HKEY_CURRENT_USER, covering Windows shell configuration, Internet Explorer feature controls, zone security settings, file association handlers, NLS locale data, and explorer policies. Notable registry access includes keys under Image File Execution Options for the sample's own filename, AutoIt v3 under HKEY_CURRENT_USER, and numerous ShellFolder CLSID entries. File system activity included references to the sample's own exe, a .Local directory, UxTheme.dll.Config, ieframe.dll, shell32.dll, propsys.dll, cmd.exe, and timeout.exe, along with Windows Caches database files.
+
+3. System and Network Interaction
+
+The sample imports network‑related functions from both WSOCK32.dll and WININET.dll, including WSAStartup, socket, bind, listen, connect, accept, send, recv, gethostbyname, InternetOpenW, InternetConnectW, InternetOpenUrlW, HttpOpenRequestW, HttpSendRequestW, HttpQueryInfoW, InternetQueryOptionW, InternetSetOptionW, and InternetReadFile. Despite the presence of these imports, the network array is empty, meaning no actual network connections, DNS queries, or HTTP requests were observed during this execution. One hypothesis is that the sample did not reach its network communication phase within the sandbox observation window.
+
+4. Persistence and Execution Assessment
+
+No explicit persistence mechanisms such as service creation, run‑key registry modifications, or scheduled task registration were observed in this telemetry. The self‑deletion command suggests the sample may have been designed to remove itself after execution, which is inconsistent with traditional long‑term persistence. One hypothesis is that persistence could be established through means not captured in this execution, such as dropped secondary payloads or registry modifications that were not flagged as persistence‑relevant. The absence of created services and the self‑removal behavior together suggest either a single‑execution model or reliance on an external orchestrator for re‑execution.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network activity was recorded despite the presence of extensive networking imports, leaving it unclear whether the sample communicates externally. The self‑deletion command may have truncated the observation window, potentially preventing capture of later‑stage behaviors. No code injection behavior was observed despite the presence of VirtualAllocEx, WriteProcessMemory, and CreateThread imports. The purpose of the three Zone‑related mutexes cannot be determined from this data alone. The AutoIt v3 registry key under HKEY_CURRENT_USER suggests a possible scripting framework association, but no AutoIt scripts were observed. Additional analysis including full packet capture, longer sandbox execution time, memory forensics, and static analysis of the binary would help clarify these unresolved behaviors.

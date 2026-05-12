@@ -1,0 +1,39 @@
+1. Executive Overview
+
+The sample with SHA256 136f709db7a3e84b300fb7a793e088bb5b1555d9f5dfcba6d25a71256738705b is an unsigned PE file exhibiting a checksum mismatch: the reported checksum is 0x00000000 while the actual computed checksum is 0x000b8091. The file contains 464 imports and lists suspicious sections named CODE, DATA, BSS, and .tls. The file type and machine type fields are empty in the telemetry. The sample was observed executing from the user's Temp directory under a name derived from its own hash.
+
+2. Behavioral Analysis
+
+The process was launched via the command "C:\Users\comp\AppData\Local\Temp\136F709DB7A3E84B300F.exe". The sample created a mutex named 14E11E0BF783BCDB0BD10C30. It started the VaultSvc service. The sample dropped files including C:\Users\comp\AppData\Roaming\BF783B\BCDB0B.exe and a lock file BCDB0B.lck in the same directory, as well as copied system DLLs (NETAPI32.DLL, netutils.dll, srvcli.dll) into the Temp directory. The file operations show extensive access to browser credential stores, with the sample touching Login Data and Web Data files across more than 30 browser profiles including Chrome, Vivaldi, Yandex, Opera, CocCoc, and others. It also accessed FTP client configuration files for FileZilla, WinRAR, SmartFTP, BitKinex, and numerous other applications, as well as email client data for Thunderbird, Outlook, and Opera Mail, and note‑taking application data.
+
+Registry activity was dominated by enumeration of NLS/locale keys under HKEY_LOCAL_MACHINE, browser‑related uninstall and setup keys for Firefox, Safari, and numerous Chromium‑based browsers, FTP client configuration keys for multiple applications, email client profile keys for Outlook and IncrediMail, and a key at HKEY_CURRENT_USER\myapplicationsdownload.download\autoconfig\level3sp\fre.php\BF783B. The single registry key under myapplicationsdownload.download stands alone and does not share a functional relationship with other keys. API calls from advapi32.dll focused on registry enumeration and querying.
+
+The exact import counts observed are:
+- user32.dll: 180 calls
+- kernel32.dll: 91 calls (including GetComputerNameA, GetSystemInfo, GetVersionExA, GetTickCount, Sleep, CreateThread, VirtualAlloc, GetProcAddress, LoadLibraryA, WinExec, CreateFileA, ReadFile, WriteFile, etc.)
+- gdi32.dll: 66 calls (bitmap, font, palette, and device‑context operations)
+- comctl32.dll: 35 calls (scrollbar and image‑list management)
+- oleaut32.dll: 35 calls (variant manipulation and safe‑array operations)
+- ole32.dll: 13 calls
+- imm32.dll: 11 calls (input‑method context management)
+- cryptsp.dll: 10 calls (CryptAcquireContextW, CryptCreateHash, CryptHashData, CryptImportKey, CryptDecrypt, CryptGetHashParam, etc.)
+- advapi32.dll: 8 calls (registry functions)
+- vaultcli.dll: 6 calls (VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem, VaultFree, VaultCloseVault)
+- netapi32.dll: 1 call (NetUserGetInfo)
+- dwmapi.dll: 1 call (DwmIsCompositionEnabled)
+- kernelbase.dll: 1 call (InitializeCriticalSectionAndSpinCount)
+- version.dll: 3 calls (GetFileVersionInfoA, GetFileVersionInfoSizeA, VerQueryValueA)
+- winmm.dll: 2 calls (mciGetErrorStringA, mciSendCommandA)
+- sechost.dll: 1 call (LookupAccountSidLocalW)
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. The network array and network_dlls array are both empty. No domains, URIs, or IP addresses were recorded. The sample did interact with the VaultSvc service and called NetUserGetInfo from netapi32.dll, which queries user account information from the system. One hypothesis is that the absence of observed network telemetry may indicate that exfiltration was not triggered during the sandbox execution window, or that the sample requires specific conditions to initiate network communication.
+
+4. Persistence and Execution Assessment
+
+The sample created a subdirectory at C:\Users\comp\AppData\Roaming\BF783B\ and placed an executable BCDB0B.exe there along with a lock file. The registry key HKEY_CURRENT_USER\myapplicationsdownload.download\autoconfig\level3sp\fre.php\BF783B was created, which may serve as a configuration or persistence artifact. No services were created, though VaultSvc was started. No traditional persistence mechanisms such as Run keys or scheduled tasks were observed in the telemetry. One hypothesis is that the BF783B directory and its executable represent a secondary execution stage. Another hypothesis is that the registry key under myapplicationsdownload.download stores configuration data for the sample's operation. The absence of conventional persistence registry keys may indicate that persistence relies on the dropped executable being triggered through another mechanism not observed in this telemetry.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network connections, DNS queries, or HTTP requests were captured, leaving the exfiltration pathway and any remote communication entirely unobserved. The contents of the files read from browser and FTP client directories were not captured, so it remains unknown what specific data was extracted. The contents of the registry values read and written are not available, limiting understanding of configuration or stored data. The execution of the dropped BCDB0B.exe was not observed. The commands executed beyond the initial process launch are not recorded. No parent process information or injection target processes are documented. The specific data processed by the cryptsp.dll hashing and decryption calls is unknown. Additional analysis including network traffic capture, memory forensics, dynamic analysis with extended execution time, and reverse engineering of both the primary sample and the dropped BCDB0B.exe would be necessary to resolve these gaps.

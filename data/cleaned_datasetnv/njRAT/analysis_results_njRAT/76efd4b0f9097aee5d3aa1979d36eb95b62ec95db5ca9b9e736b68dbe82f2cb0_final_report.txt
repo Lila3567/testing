@@ -1,0 +1,69 @@
+1. Executive Overview
+
+The sample with SHA256 76efd4b0f9097aee5d3aa1979d36eb95b62ec95db5ca9b9e736b68dbe82f2cb0 is an unsigned PE32 executable. It has a checksum mismatch: the reported checksum is 0x000a8991 while the actual checksum is 0x000a89f2. The PE contains 776 imported functions and an overlay region of 0x61 bytes. No suspicious sections were identified. Execution began from the user's Temp directory with the argument “--572340f7” and later launched a second‑stage executable at C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe with the argument “--7e96ca0a”. A third file, dmibody.exe, was also observed in the AppData\Local directory.
+
+2. Behavioral Analysis
+
+The process started from C:\Users\comp\AppData\Local\Temp\76EFD4B0F9097AEE5D3A.exe using the command‑line “--572340f7”. It then created C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe and executed it with “--7e96ca0a”.  
+
+API call activity (total 776 imports) is distributed across the following DLLs with the exact import counts:
+
+- advapi32: 25
+- cryptsp: 13
+- dui70: 37
+- duser: 3
+- dwmapi: 1
+- gdi32: 90
+- imm32: 11
+- iphlpapi: 1
+- kernel32: 173
+- kernelbase: 1
+- ntmarta: 1
+- ole32: 41
+- oleaut32: 48
+- propsys: 9
+- rasapi32: 1
+- sechost: 1
+- setupapi: 2
+- shlwapi: 5
+- shell32: 5
+- user32: 181
+- uxtheme: 10
+- winspool: 95
+- xmllite: 2
+- comctl32: 17
+- comdlg32: 1
+- cryptbase: 1
+- dhcpcsvc: 1
+
+Key observed behaviors:
+- Registry manipulation via advapi32 functions such as RegCreateKeyExA, RegSetValueExA, RegOpenKeyExA, RegQueryValueExA, RegDeleteKeyA, RegDeleteValueA, and RegCloseKey.
+- Process and memory control through kernel32 functions: CreateThread, VirtualAlloc, VirtualProtect, LoadLibraryA, GetProcAddress, CreateFileA, WriteFile, CopyFileA, DeleteFileA, GetTickCount, QueryPerformanceCounter, IsDebuggerPresent, and Sleep.
+- Printer subsystem interaction via winspool functions: OpenPrinterA, ClosePrinter, DocumentPropertiesA, AddPrinterW, DeletePrinterW, EnumPrintersW, GetPrinterW, SetPrinterW, AddPrinterDriverExW, DeletePrinterDriverExW, StartDocPrinterW, ScheduleJob, among others.
+- Graphics and UI operations via gdi32 (CreateCompatibleDC, CreateFontA, SelectObject, BitBlt, TextOutA, StartDocA, etc.) and user32 (CreateWindowExA, SetWindowsHookExA, RegisterClassA, SendMessageA, GetForegroundWindow, etc.).
+- COM and automation via oleaut32 (SafeArrayCreate, SafeArrayPutElement, SysAllocString, VariantClear, etc.) and ole32 (CoInitializeEx, CoCreateInstance, CoGetClassObject, OleRun, OleInitialize, etc.).
+- Cryptographic services via cryptsp (CryptAcquireContextA, CryptCreateHash, CryptHashData, CryptEncrypt, CryptExportKey, CryptImportKey, CryptDeriveKey, CryptReleaseContext).
+
+File system activity created cplfsi.exe together with its manifest and config files in C:\Users\comp\AppData\Local\cplfsi\. A Zone.Identifier alternate data stream was observed on cplfsi.exe. The dmibody.exe file was present in AppData\Local but no execution was recorded.
+
+Registry activity touched hundreds of keys, primarily under HKEY_CLASSES_ROOT, HKEY_LOCAL_MACHINE\SOFTWARE, and HKEY_CURRENT_USER. Modifications included file‑extension associations, COM class registrations, shell‑extension handlers, and Explorer policy settings. Notable changes involved Internet Settings (Wpad keys and DefaultConnectionSettings).
+
+Three mutexes were observed: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208. No services were started or created.
+
+3. System and Network Interaction
+
+No network connections were captured during the observed execution. The network array is empty and no network‑related DLLs were loaded. Registry changes to Internet Settings suggest the sample is capable of influencing network configuration, but no actual traffic was recorded.
+
+4. Persistence and Execution Assessment
+
+The sample copies itself from the Temp directory to C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe, establishing a persistent file location. Extensive registry modifications to file‑extension associations, COM class registrations, and Explorer policies could serve as persistence mechanisms (e.g., COM hijacking or shell‑extension registration). No Run keys, scheduled tasks, or startup‑folder entries were observed in this telemetry. No services were created.
+
+5. Uncertainty and Observational Limits
+
+- The role of dmibody.exe remains unclear; no execution or interaction was observed.
+- The purpose of the command‑line arguments “--572340f7” and “--7e96ca0a” is not evident from the data.
+- The extensive use of winspool functions suggests printer‑related capabilities, but their exact intent cannot be determined from API calls alone.
+- No network traffic was captured; the sample’s communication capabilities are unverified.
+- The breadth of registry changes to file‑extension keys may indicate monitoring or handler registration, but the specific goal is ambiguous.
+
+Further analysis steps include dynamic execution with simulated network environments, detailed reverse engineering of the binaries, and monitoring across system reboots to confirm any delayed persistence mechanisms.

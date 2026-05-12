@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 20abc1de471ac9ec7f5648c4ae9e9f00d594cd67da88081c60dd0bf2992d6fbe is an unsigned PE file exhibiting a checksum mismatch. The reported checksum is 0x00000000 while the actual checksum is 0x000b6736. The file contains 474 imports and has suspicious sections labeled CODE, DATA, BSS, and .tls. The file was executed from the path C:\Users\comp\AppData\Local\Temp\20ABC1DE471AC9EF7F56.exe. No overlay data was reported.
+
+2. Behavioral Analysis
+
+The process executed a single command launching itself from the user temp directory. It created two files in the AppData\Roaming\BF783B directory: a lock file BCDB0B.lck and an executable BCDB0B.exe. It also wrote files with .ENU and .EN extensions alongside corresponding .DLL files in the temp directory. The process started the VaultSvc service. A mutex named 14E11E0BF783BCDB0BD10C30 was created. Registry activity was extensive, with reads against NLS locale and language pack keys, font initialization keys, cryptography machine GUID, and numerous browser and email client software keys. Two registry values were observed under HKEY_CURRENT_USER referencing the URL http://dream5.xyz/Loki5/fre.php with a value named BF783B. API calls spanned registry enumeration, cryptographic operations including CryptAcquireContextW, CryptCreateHash, CryptDecrypt, CryptImportKey, and CryptHashData, GDI graphics rendering, window management, input method management, COM automation, and file operations. The process accessed vaultcli.dll functions including VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem, VaultCloseVault, and VaultFree.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network‑related DLLs were loaded. No domains, URIs, or IP addresses were recorded in the network section of the report. The only network‑adjacent observation is the registry value referencing the URL http://dream5.xyz/Loki5/fre.php, which was written to the registry but no corresponding network connection was captured. The process called NetUserGetInfo from netapi32.dll and accessed the LanmanWorkstation service parameters registry key, specifically the RpcCacheTimeout value. The process also loaded netapi32.dll from both the temp directory and System32.
+
+4. Persistence and Execution Assessment
+
+The process created a file at C:\Users\comp\AppData\Roaming\BF783B\BCDB0B.exe alongside a lock file BCDB0B.lck in the same directory. One hypothesis is that this executable serves as a persisted copy of the original sample. The registry key HKEY_CURRENT_USER\http://dream5.xyz/Loki5/fre.php\BF783B was created, which could serve as a persistence or configuration artifact. The started service VaultSvc is a legitimate Windows service related to credential management. No new services were created. No traditional auto‑run registry keys such as Run or RunOnce were observed in this telemetry.
+
+5. Uncertainty and Observational Limits
+
+The telemetry does not capture the contents of the files accessed, so it is unknown what data was read from the browser Login Data and Web Data databases or from the FTP client configuration files. The cryptographic API calls suggest encryption or decryption activity, but the specific data processed is not observable. The purpose of the registry value referencing the URL http://dream5.xyz/Loki5/fre.php remains ambiguous without network capture or further context. The relationship between the original executable and the dropped BCDB0B.exe is not confirmed. No injection was directly observed despite the presence of VirtualAlloc, VirtualProtectEx, and CreateThread calls. Dynamic analysis with network capture, memory forensics, and dropped file examination would clarify these gaps.

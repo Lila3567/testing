@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 77bea2336c3460d5a8287cb9ab0e69e041730f7348bd41e601252df2e6188705 is an unsigned PE file exhibiting a checksum mismatch between the reported value (0x000cab7e) and the actual computed value (0x000cad6f). The file contains an overlay of 0x000001f1 bytes and imports 806 functions. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry.
+
+2. Behavioral Analysis
+
+The sample executed from C:\Users\comp\AppData\Local\Temp\77BEA2336C3460D5A828.exe with the command-line argument --d7c5ada0. It subsequently created and executed C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe with the argument --7e96ca0a. A third file, C:\Users\comp\AppData\Local\dmibody\dmibody.exe, appears in the file list. The process wrote manifest, config, and Zone.Identifier files alongside both executables. It created or accessed rasphone.pbk under both the user profile and a hidden PBK directory, as well as a slideshow.ini file. The sample called RegCreateKeyExA and RegSetValueExA, which are tagged as persistence-related. It also called CoCreateInstance, LoadLibraryA, GetProcAddress, and CreateThread. Cryptographic functions including CryptAcquireContextA, CryptCreateHash, CryptEncrypt, CryptImportKey, and CryptExportKey were observed. The process enumerated an extensive set of file extension registry keys under HKEY_CLASSES_ROOT, covering hundreds of extension types. Three mutexes were created: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network-related DLLs were observed in this telemetry. The sample called dhcpcsvc.dll.DhcpRequestParams and iphlpapi.dll.GetAdaptersAddresses, which interact with network adapter configuration. It also accessed registry keys under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad, including WpadDecision and WpadNetworkName values, and read DefaultConnectionSettings. The RASAPI32 tracing registry keys under cplfsi_RASAPI32 and cplfsi_RASMANCS were accessed, along with RasConnectionNotificationW from rasapi32.dll. Despite these API calls and registry interactions, no actual network connections were recorded.
+
+4. Persistence and Execution Assessment
+
+The sample placed cplfsi.exe in C:\Users\comp\AppData\Local\cplfsi\ and executed it with a command-line argument. The use of RegCreateKeyExA and RegSetValueExA, both tagged as persistence-related, suggests the process wrote values to registry keys. However, no specific run keys, runonce keys, or other well-known persistence registry paths were explicitly listed in the telemetry. The extensive enumeration of file extension registry keys may indicate the sample was surveying the host for file association configurations. One hypothesis is that persistence may be achieved through mechanisms not fully captured in the observed registry keys, or through the dropped cplfsi.exe binary itself. No services were created or started.
+
+5. Uncertainty and Observational Limits
+
+Several important aspects remain unresolved. The telemetry does not record the specific registry values written by RegSetValueExA or RegCreateKeyExA, so the persistence target is unknown. No network connections were observed despite the presence of network‑configuration APIs, which may indicate that network activity was blocked, not attempted, or not captured. The contents of the overlay data and the purpose of the cryptographic operations are not described in the telemetry. The relationship between the original sample, cplfsi.exe, and dmibody.exe is not explicitly documented. Additional analysis including dynamic execution with network access, memory forensics, and reverse engineering of the dropped binaries would help clarify these gaps.

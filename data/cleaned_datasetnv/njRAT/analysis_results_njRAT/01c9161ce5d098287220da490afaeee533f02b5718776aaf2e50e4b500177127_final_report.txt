@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 01c9161ce5d098287220da490afaeee533f02b5718776aaf2e50e4b500177127 is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x000a1789. The file contains 788 imported functions and has an overlay region of 0xDD bytes. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry. The binary was observed executing from the user's Temp directory and subsequently launched a second executable from a newly created directory under AppData/Local.
+
+2. Behavioral Analysis
+
+The sample executed as "01C9161CE5D098287220.exe" from C:\Users\comp\AppData\Local\Temp\ with the command-line argument "--2d6e62de". It subsequently created and executed "msptermtangent.exe" from C:\Users\comp\AppData\Local\msptermtangent\ with the argument "--29d82f8a". A reference to "machinemachine.exe" under AppData\Local\machinemachine\ appears in the file list. The process created three mutexes: "Global\I5C3A8244", "Global\M5C3A8244", and "IESQMMUTEX_0_208". Extensive registry interaction was observed, with hundreds of keys queried or modified under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE relating to file extension associations, Explorer policies, shell configuration, and COM class registrations. Registry keys under HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\msptermtangent_RASAPI32 and msptermtangent_RASMANCS were accessed with values for file tracing, console tracing, and file directories. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network‑related DLLs were observed in this telemetry. The sample called iphlpapi.dll.GetAdaptersAddresses and dhcpcsvc.dll.DhcpRequestParams, which retrieve network adapter information and DHCP parameters respectively. The process also accessed registry keys under Internet Settings including WPAD configuration, proxy detection, and default connection settings. The RASAPI32 and RASMANCS tracing registry keys suggest interaction with remote‑access components. One hypothesis is that the sample enumerates network configuration for environment profiling, though no actual network connections were recorded.
+
+4. Persistence and Execution Assessment
+
+The sample placed msptermtangent.exe in C:\Users\comp\AppData\Local\msptermtangent\ and executed it, indicating a secondary execution stage. The registry key HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\App Paths\01C9161CE5D098287220.exe was accessed, which is a known persistence‑related location. The two mutexes "Global\I5C3A8244" and "Global\M5C3A8244" may serve as execution guards to prevent multiple instances. No services were created and no traditional persistence registry keys such as Run keys were explicitly observed. One hypothesis is that persistence relies on the dropped executable being triggered through an unobserved mechanism. Another hypothesis is that the App Paths key modification serves as the persistence vector.
+
+5. Uncertainty and Observational Limits
+
+The telemetry lacks file operation details such as which files were created, written, or read, limiting the ability to confirm the secondary execution mechanism. No network connections were captured despite the presence of network enumeration APIs, making it unclear whether communication was attempted and failed or suppressed. The contents of the overlay region (0xDD bytes) were not analyzed. The purpose of the extensive registry modifications across hundreds of file‑extension keys remains ambiguous without further context. No process injection activity was directly observed despite the presence of CreateThread and VirtualAlloc calls. Dynamic analysis with network capture, deeper file‑system monitoring, and memory forensics would help clarify the sample's full capabilities and intent.

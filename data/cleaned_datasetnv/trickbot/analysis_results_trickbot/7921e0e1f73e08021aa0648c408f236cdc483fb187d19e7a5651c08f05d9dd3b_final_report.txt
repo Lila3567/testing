@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 7921e0e1f73e08021aa0648c408f236cdc483fb187d19e7a5651c08f05d9dd3b is an unsigned PE file exhibiting a checksum mismatch between the reported value 0x00090431 and the actual computed value 0x000864c7. The file imports 613 functions and has a 5‑byte overlay. No suspicious sections were identified. Execution began from the user’s Temp directory as 7921e0e1f73e08021aa0.exe, followed by a second executable, msptermtangent.exe, launched from C:\Users\comp\AppData\Local\msptermtangent\ with command‑line arguments --43de7b9a and --29d82f8a respectively.
+
+2. Behavioral Analysis
+
+The initial process ran with the argument --43de7b9a and later started msptermtangent.exe with --29d82f8a. Both binaries created manifest and configuration files in their respective folders. API calls spanned multiple categories. Registry activity included creation and modification of keys under ADVAPI32.dll such as RegCreateKeyExA, RegSetValueExA, RegOpenKeyExA, RegQueryValueExA/W, RegEnumKeyExW, RegEnumValueW, RegQueryInfoKeyW, and RegCloseKey. A large enumeration of HKEY_CLASSES_ROOT file‑extension associations was performed. Additional keys were created under HKEY_CURRENT_USER\Software\Local AppWizard-Generated Applications\MFCBind, including a Recent File List with four entries and Settings\PreviewPages. The sample also accessed HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\ for the original executable name. Two mutexes were observed: Global\I5C3A8244 and Global\M5C3A8244. No services were started or created. File activity referenced C:\Windows\Fonts\staticcache.dat, C:\Users\comp\AppData\Local\Microsoft\Windows\Caches\cversions.1.db, and a Zone.Identifier alternate data stream on msptermtangent.exe.
+
+3. System and Network Interaction
+
+No network activity was recorded. System DLLs used include ole32.dll, oleaut32.dll, and comctl32.dll. OLE32.dll calls comprised CoCreateInstance, CoInitializeEx, OleCreate, OleLoad, OleSave, OleRun, StgCreateDocfile, and related storage/moniker functions. comctl32.dll was invoked via ordinals #236, #320, #321, #323, #324, #327, #328, #329, #332, #334, #338, #339, #385, #386, #387, and #388. Winspool.drv functions were called 95 times, covering printer management, document properties, driver handling, and related operations.
+
+4. Persistence and Execution Assessment
+
+The sample did not create or start services, nor did it write traditional Run/RunOnce registry entries. It registered App Paths entries under both HKCU and HKLM for the original executable, which can aid manual execution but does not constitute persistence. The MFCBind registry key suggests the application tracks recent files, though its purpose is unclear. The presence of msptermtangent.exe in AppData\Local may allow later execution via external triggers not captured in this telemetry. Absence of observed persistence artifacts may indicate that the full execution chain was not reached within the analysis environment.
+
+5. Uncertainty and Observational Limits
+
+Key relationships between the initial executable and msptermtangent.exe remain uncertain; it is not definitively known whether the former creates or merely invokes the latter. The rationale for extensive file‑extension enumeration and heavy Winspool usage is ambiguous. No network traffic was observed, which could be due to conditional execution, environmental checks, or the limited observation window. The command‑line arguments --43de7b9a and --29d82f8a have no disclosed purpose. The checksum mismatch may stem from post‑build modification, packing, or tampering, but further static unpacking, extended dynamic analysis, and memory forensics are required to fully characterize the sample’s capabilities and intent.

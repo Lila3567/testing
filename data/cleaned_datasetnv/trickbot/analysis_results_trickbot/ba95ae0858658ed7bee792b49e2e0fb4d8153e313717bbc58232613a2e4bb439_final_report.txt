@@ -1,0 +1,21 @@
+1. Executive Overview
+
+The sample with SHA256 ba95ae0858658ed7bee792b49e2e0fb4d8153e313717bbc58232613a2e4bb439 is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x0007fb6e. The file imports 670 functions across multiple system DLLs. No suspicious sections were identified, and no overlay data was reported. The file was observed executing from the user's Temp directory under a name derived from its SHA256 hash, and it subsequently launched a second executable from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample was initially invoked with the command‑line argument “--185d6df4” from the path C:\Users\comp\AppData\Local\Temp\BA95AE0858658ED7BEE7.exe. It then created and executed C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe with the argument “--29d82f8a”. A file reference to C:\Users\comp\AppData\Local\machinemachine\machinemachine.exe appears in the file list, though no command‑line invocation for it was recorded. The process created the mutexes Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208. No services were started or created.
+
+API activity included ADVAPI32.dll registry operations such as RegCreateKeyExA, RegSetValueExA, and RegDeleteTreeA/W, extensive KERNEL32.dll file and memory management calls, VirtualAlloc, LoadLibraryA, GetProcAddress, and Sleep. Cryptographic functions from cryptsp.dll were observed: CryptAcquireContextW, CryptCreateHash, CryptEncrypt, CryptExportKey, CryptGenKey, and CryptImportKey. COM initialization and object creation were performed via ole32.dll (CoCreateInstance, CoInitializeEx). The sample made 95 calls to winspool.dll for printer management (OpenPrinterA, ClosePrinter, DocumentPropertiesA, etc.). COMCTL32.dll was imported 17 times. DirectUI library (dui70.dll) was used for UI element creation and XML parsing, and xmllite.dll was used for XML reading. Registry interactions covered hundreds of keys under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE, including file‑extension associations, Explorer policies, shell compatibility, and Internet Settings (WPAD). Tracing configuration keys under HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\msptermtangent_RASAPI32 and msptermtangent_RASMANCS were also accessed.
+
+3. System and Network Interaction
+
+No network activity was captured in this telemetry. Although the process called dhcpcsvc.dll.DhcpRequestParams and iphlpapi.dll.GetAdaptersAddresses, no outbound connections or data transmissions were observed. This may indicate that network‑dependent behavior was not triggered in the sandbox or is conditional on external factors.
+
+4. Persistence and Execution Assessment
+
+The sample created a directory at C:\Users\comp\AppData\Local\msptermtangent\ and placed msptermtangent.exe within it, then executed that file. This constitutes a secondary execution chain. Registry keys under HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\App Paths\BA95AE0858658ED7BEE7.exe were accessed for both the original sample and the SHA256‑named variant. No classic persistence mechanisms (Run keys, scheduled tasks, services) were observed during the captured window. It is possible that the dropped msptermtangent.exe may establish persistence later, or that the sample relies on external re‑execution.
+
+5. Uncertainty and Observational Limits
+
+Key gaps remain: no network traffic was recorded, leaving communication behavior unknown; the purpose of the cryptographic API calls cannot be determined without data context; the relationship between the original sample, msptermtangent.exe, and machinemachine.exe is unclear; extensive registry enumeration may indicate file‑type hijacking, but modifications were not confirmed; and the large set of printer‑related calls lacks clear intent. Extended dynamic analysis with longer execution time, simulated network environments, and memory forensics would help resolve these uncertainties.

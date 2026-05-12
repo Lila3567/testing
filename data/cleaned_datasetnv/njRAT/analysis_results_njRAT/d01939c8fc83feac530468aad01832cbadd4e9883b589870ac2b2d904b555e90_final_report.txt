@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 d01939c8fc83feac530468aad01832cbadd4e9883b589870ac2b2d904b555e90 is an unsigned PE file exhibiting a checksum mismatch between the reported value (0x000a96db) and the actual computed value (0x000a9749). The file contains an overlay of 0x6e bytes and imports 717 functions across multiple DLLs. No suspicious sections were identified. The file was observed executing from the user's Temp directory and subsequently from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample executed initially as "C:\Users\comp\AppData\Local\Temp\D01939C8FC83FEAC5304.exe" with the command‑line argument "--e13e97a0". It then created and executed a copy of itself at "C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe" with the argument "--7e96ca0a". A file named "dmibody.exe" was also observed in the AppData\Local directory. The process created two mutexes: "Global\I5C3A8244" and "Global\M5C3A8244". Extensive registry activity was observed, predominantly involving HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\Classes keys related to file extension associations, ShellEx handlers, CLSID registrations, and SystemFileAssociations for a very large number of file types. Additional registry access included explorer policies, NLS locale settings, time zone data, and error reporting configuration. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network‑related DLLs were observed in this telemetry. The sample made extensive use of WINSPOOL.DRV functions, including OpenPrinterA, OpenPrinterW, ClosePrinter, DocumentPropertiesA, DocumentPropertiesW, AddPrinterW, DeletePrinterConnectionW, EnumPrintersW, GetPrinterW, SetPrinterW, AddPrinterDriverExW, EnumPrinterDriversW, StartDocPrinterW, AddJobW, ScheduleJob, and numerous additional printer management functions, totaling 95 calls. Cryptographic functions from cryptsp.dll were observed, including CryptAcquireContextA, CryptCreateHash, CryptDeriveKey, CryptEncrypt, CryptHashData, and CryptReleaseContext. The process also called IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, and GetForegroundWindow.
+
+4. Persistence and Execution Assessment
+
+The sample copies itself from the Temp directory to "C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe" and executes from that location. One hypothesis is that the file placement in a persistent AppData subdirectory combined with the self‑execution pattern suggests an intent to maintain presence on the host. However, no explicit persistence mechanisms such as registry run keys, scheduled tasks, or created services were observed in this telemetry. The absence of such artifacts may indicate that persistence relies on external triggers not captured during this execution window, or that the sample requires additional command‑line arguments or conditions to establish persistence.
+
+5. Uncertainty and Observational Limits
+
+Several important aspects remain unresolved. The purpose of the extensive registry enumeration across hundreds of file extension associations is unclear from the telemetry alone. The role of the WINSPOOL.DRV calls and whether they serve a functional purpose or are used for some other objective cannot be determined from API call data alone. No network communication was observed, which may indicate that network activity requires specific conditions, command‑line arguments, or a longer execution window. The relationship between the original sample, the cplfsi.exe copy, and the dmibody.exe file is not established by the telemetry. Additional analysis including static examination of the binary, longer‑duration dynamic execution, and memory forensics would help clarify these gaps.

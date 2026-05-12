@@ -1,0 +1,20 @@
+Executive Overview
+The sample under analysis has SHA256 hash 99cdfabac1b5382f6621ec80e54af2f96946d08f7b547914b03017c42923970e. The file type and machine type fields are empty. The PE is unsigned, the reported checksum (0x0011c9f2) matches the actual checksum, no suspicious sections were found, and the overlay size is null. A total of 268 imported functions are observed across many system DLLs. Execution begins with WScript.exe launching the VBS script C:\Users\comp\subfolder\filename.vbs, which then runs C:\Users\comp\subfolder\filename.exe. A copy of the executable is written to C:\Users\comp\AppData\Local\Temp\99CDFABAC1B5382F6621.exe with a configuration file C:\Users\comp\AppData\Local\Temp\99CDFABAC1B5382F6621.exe.cfg. The sample heavily uses MSVBVM60.DLL functions, indicating a Visual Basic 6 runtime dependency.
+
+Behavioral Analysis
+Observed command line activity shows WScript.exe executing filename.vbs followed by direct execution of filename.exe. API activity falls into several categories:
+- EVASION: GetTickCount, Sleep, NtSetInformationThread are used for timing checks and debugger evasion.
+- INJECTION: CreateThread, VirtualProtectEx, NtSetContextThread, NtResumeThread indicate thread creation and manipulation capabilities.
+- DISCOVERY: LookupAccountNameLocalW enumerates local account names.
+- EXECUTION: CreateProcessInternalW, CoCreateInstance, ShellExecuteW launch processes and COM objects.
+- NETWORK: ws2_32.dll.getaddrinfo is present, but no network connections were recorded.
+Mutexes created: 14E11E0BF783BCDB0BD10C30, CicLoadWinStaWinSta0, Local\MSCTF.CtfMonitorInstMutexDefault1, Local\ZoneAttributeCacheCounterMutex, Local\ZonesCacheCounterMutex, Local\ZonesLockedCacheCounterMutex. The service VaultSvc was started; no new services were created. File system activity includes creation of C:\Users\comp\AppData\Roaming\BF783B\BCDB0B.exe and its lock file BCDB0B.lck, and reads of many credential store files (Login Data, Web Data) for a wide range of browsers, FTP client configuration files, email client databases, and note‑taking application files.
+
+System and Registry Interaction
+The sample reads numerous registry keys covering installed browsers, email clients, FTP tools, and security policies. Notable keys include App Paths entries for 99CDFABAC1B5382F6621.exe under both HKCU and HKLM, and a custom key HKEY_CURRENT_USER\http://crgems-cn.com/funny/fre.php\BF783B, together with many HKLM and HKCU keys related to CLSIDs, folder descriptions, and system policies. Vault interactions are performed via vaultcli.dll calls (VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem, VaultCloseVault, VaultFree). Advapi32.dll functions such as InitializeSecurityDescriptor, SetSecurityDescriptorDacl, and SetEntriesInAclW are invoked, and NetUserGetInfo from netapi32.dll enumerates user account information.
+
+Persistence Assessment
+Persistence mechanisms observed are limited to file drops in the roaming AppData directory (BF783B\BCDB0B.exe) and the creation of the unusual registry key containing a URL‑like path. Modified App Paths entries may allow execution of the dropped executable via name resolution. No Run keys, scheduled tasks, or newly created services were observed. The started VaultSvc appears to be leveraged rather than created for persistence.
+
+Observational Gaps
+Network activity is absent despite the presence of a DNS‑resolution related call. The contents of 99CDFABAC1B5382F6621.exe.cfg and the VBS script were not captured, leaving unknown the configuration driving further behavior. Additional monitoring over a longer period, network simulation, and extraction of the dropped configuration file would clarify potential callbacks, command‑and‑control endpoints, and the role of the BF783B directory.

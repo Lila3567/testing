@@ -1,0 +1,31 @@
+1. Executive Overview
+
+The sample with SHA256 c01301062e4067041b67360b32dbe123f00bc42d29350b6dc6b4577291e7981d is an unsigned PE binary exhibiting a checksum mismatch between the reported value 0x000a8991 and the actual computed value 0x000a8a4f. The file contains an overlay of 0xbe bytes and imports a total of 773 functions across multiple DLLs. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry. The binary was observed executing from the user's Temp directory and subsequently spawned a second executable in the AppData\Local\cplfsi directory.
+
+2. Behavioral Analysis
+
+The sample executed as C01301062E4067041B67.exe from the Temp directory with the command‑line argument --253aacd2. It then launched cplfsi.exe from C:\Users\comp\AppData\Local\cplfsi\ with the argument --7e96ca0a. A second file, dmibody.exe, was observed at C:\Users\comp\AppData\Local\dmibody\ though no execution command was recorded for it. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+API activity was extensive with the following exact import counts:
+- USER32.dll: 181 functions (including window creation, message handling, and input‑related calls).
+- KERNEL32.dll: 173 functions (including CreateFileA, CreateThread, LoadLibraryA, GetProcAddress, VirtualAlloc, VirtualProtect, IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, Sleep, and many others).
+- GDI32.dll: 90 functions (graphics rendering and device‑context operations).
+- ADVAPI32.dll: 48 functions (registry manipulation such as RegCreateKeyExA, RegSetValueExA, and security‑descriptor operations).
+- OLE32.dll and OLEAUT32.dll: combined 41 functions (COM initialization, string manipulation, and SafeArray operations).
+- CRYPTSP.dll: 13 functions (CryptAcquireContextA, CryptCreateHash, CryptEncrypt, CryptImportKey, CryptExportKey, etc.).
+- WINSPool.drv: 95 functions (including OpenPrinterA, ClosePrinter, DocumentPropertiesA, EnumPrintersW, AddPrinterDriverExW, StartDocPrinterW, and related printer‑management calls).
+- Additional DLLs with smaller import sets include IPHLPAPI.dll (1 function), RASAPI32.dll (1 function), DHCPCsvc.dll (1 function), and others as listed in the telemetry.
+
+Registry interactions were voluminous, primarily involving HKEY_CLASSES_ROOT file‑association keys for hundreds of file extensions, HKEY_LOCAL_MACHINE system‑configuration keys, and HKEY_CURRENT_USER Explorer policy and Internet Settings keys. Notable entries include DisableUserModeCallbackFilter, DisableMetaFiles, WMR disable values, and Internet Settings WPAD configuration keys.
+
+3. System and Network Interaction
+
+No network connections, domains, URIs, or network‑related DLLs were recorded in this telemetry. The process called GetAdaptersAddresses from IPHLPAPI.dll and RasConnectionNotificationW from RASAPI32.dll, which relate to network‑adapter enumeration and RAS connection monitoring, respectively, as well as DhcpRequestParams from DHCPCsvc.dll. No actual network traffic was observed during the capture window.
+
+4. Persistence and Execution Assessment
+
+No services were started or created during the observed execution. The sample dropped cplfsi.exe into C:\Users\comp\AppData\Local\cplfsi\ along with associated manifest and config files, and also wrote dmibody.exe to C:\Users\comp\AppData\Local\dmibody\. The process modified the App Paths registry keys for the original executable under both HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE. Tracing registry keys were created under HKEY_LOCAL_MACHINE for cplfsi_RASAPI32 and cplfsi_RASMANCS, enabling file and console tracing with specified masks and file directories. Persistence appears to rely on the dropped executables being triggered through an external mechanism not captured in this execution, or on the extensive file‑association registry modifications serving as an indirect execution vector.
+
+5. Uncertainty and Observational Limits
+
+Several important aspects remain unresolved. The telemetry does not capture the contents of any files written, the specific registry values set, or the arguments passed to many API functions. No network traffic was recorded despite the presence of network‑related API calls, making it unclear whether the sample attempted and failed to connect or whether network activity was simply not triggered during the observation window. The purpose of the dropped files cplfsi.exe and dmibody.exe is not confirmed by execution telemetry. The Zone.Identifier alternate data stream was noted on cplfsi.exe but its contents were not captured. The extensive file‑association registry modifications span hundreds of extensions and their operational significance cannot be determined from this data alone. Additional analysis including dynamic execution of the dropped binaries, network traffic capture, and memory forensics would help clarify the full scope of activity.

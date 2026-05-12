@@ -1,0 +1,31 @@
+1. Executive Overview  
+The examined file has SHA‑256 hash b2f979ad4f267f4da47d3f34c239667bdc9087d84dc7178d45f1abadd74d0c61. The file‑type and machine‑type fields are empty, so the format and architecture cannot be determined from the telemetry. The PE is unsigned, the header reports a checksum of 0x00000000 while the calculated checksum is 0x000709f5, indicating a checksum mismatch. An overlay of 0x0000018b bytes is attached to the end of the file. No suspicious sections were flagged. The import table contains 602 entries, showing broad Windows API usage. Execution began with a stub in the user’s Temp folder (B2F979AD4F267F4DA47D.exe) which then launched dmibody.exe from %LOCALAPPDATA%.
+
+2. Behavioral Analysis  
+Observed command lines are:  
+C:\Users\comp\AppData\Local\Temp\B2F979AD4F267F4DA47D.exe --28b840d3  
+C:\Users\comp\AppData\Local\dmibody\dmibody.exe --95f1de16  
+The flag strings “--28b840d3” and “--95f1de16” also appear as separate command entries. The file list includes C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe, but no execution of that file was recorded.  
+
+API activity by purpose:  
+Evasion – GetTickCount, Sleep, FindWindowA, GetForegroundWindow.  
+Injection – VirtualAlloc.  
+Execution – GetProcAddress, LoadLibraryA, CoCreateInstance.  
+Persistence – RegCreateKeyExA, RegSetValueExA.  
+
+Three mutex objects were created: Global\I5C3A8244, Global\M5C3A8244, IESQMMUTEX_0_208. No services were started or created.
+
+3. System and Network Interaction  
+No network connections or network‑related DLL loads were captured. File‑system activity includes dmibody.exe, the referenced msptermtangent.exe, reading of C:\Windows\Fonts\staticcache.dat, and the presence of C:\Users\comp\AppData\Roaming\Microsoft\Windows\Themes\slideshow.ini. The file list also contains rasphone.pbk and related *.pbk files.  
+
+Registry activity is extensive. Notable keys accessed include:  
+HKEY_CURRENT_USER\Software\Local AppWizard-Generated Applications\MFCBind and its Recent File List subkeys.  
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings with WPAD proxy configuration entries.  
+HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\dmibody_RASAPI32 and dmibody_RASMANCS keys related to RAS diagnostics.  
+A large number of HKEY_CLASSES_ROOT file‑extension associations are also queried.
+
+4. Persistence and Execution Assessment  
+Persistence‑related API calls (RegCreateKeyExA, RegSetValueExA) indicate registry writes, though the exact persistence locations are not resolved from the telemetry. The Temp‑based stub launches dmibody.exe, showing a staged deployment. The msptermtangent.exe file may represent an additional stage, but its execution was not observed. The breadth of HKEY_CLASSES_ROOT queries suggests environmental reconnaissance, possibly to identify file‑extension handling for future manipulation. No service‑based persistence mechanisms were detected.
+
+5. Uncertainty and Observational Limits  
+Missing file‑type and architecture data leave the binary’s intended platform ambiguous. The absence of network activity could reflect offline behavior, sandbox restrictions, or activity outside the capture window. The purpose of the command‑line arguments remains unknown. The overlay’s contents have not been examined and may contain additional payloads or configuration. Longer runtime, memory forensics, and detailed overlay inspection would be required to fill these gaps.

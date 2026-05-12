@@ -1,0 +1,20 @@
+1. Executive Overview
+The sample’s SHA‑256 hash is 8c48dbb686e7a215465d833620af4ae327d3bbfe454e92d81609208c206500b8. It is an unsigned PE file with a checksum mismatch: the PE header reports 0x00000000 while the calculated checksum is 0x000a295f, and it contains a 0x0a‑byte overlay. The file_type and machine_type fields are empty. Execution began with C:\Users\comp\AppData\Local\Temp\8C48DBB686E7A215465D.exe using the argument --1e8b4bed, followed by launching C:\Users\comp\AppData\Local\wrapmore\wrapmore.exe with the argument --8264150a. The command list also includes a direct call to wrapmore.exe with no arguments.
+
+2. Behavioral Analysis
+The observed API calls group into several categories:
+- EVASION: GetTickCount, QueryPerformanceCounter, Sleep, GetForegroundWindow.
+- INJECTION: CreateThread, VirtualAlloc, VirtualProtect.
+- DISCOVERY: GetSystemInfo, GetVersionExA, and extensive use of Advapi32 Reg* functions for registry enumeration.
+- EXECUTION: GetProcAddress, LoadLibraryA/W, CoCreateInstance for dynamic loading.
+- PERSISTENCE: RegCreateKeyExA and RegSetValueExA for registry writes.
+Three named global mutexes are created: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208, indicating a single‑instance control. No services were started or created during the capture.
+
+3. System and Network Interaction
+The network arrays are empty; no outbound connections, DNS lookups, or HTTP requests were recorded. Nevertheless, the sample invokes networking‑related APIs such as dhcpcsvc.dll.DhcpRequestParams and iphlpapi.dll.GetAdaptersAddresses and accesses WPAD‑related registry keys (under HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad). Files related to network profiles, including rasphone.pbk and the Pbk directory, are present, suggesting passive discovery of network configuration.
+
+4. Persistence and Execution Assessment
+Persistence actions consist of registry writes (RegCreateKeyExA, RegSetValueExA) and reads of Application‑Paths keys for the original executable under both HKCU and HKLM, which could allow the binary to be launched via the App Paths mechanism. The second‑stage binary wrapmore.exe is written to C:\Users\comp\AppData\Local\wrapmore\ and executed; an Alternate Data Stream named wrapmore.exe:Zone.Identifier is present, indicating the file originated from a download. No Run/RunOnce entries or service registrations were observed.
+
+5. Uncertainty and Observational Limits
+The short capture did not generate any network traffic and did not include the internal behavior of wrapmore.exe. The extensive registry enumeration likely builds a system profile, but its exact purpose remains unclear. Memory allocation calls may be used for staging or code generation. Future work should include longer execution monitoring, full network capture, memory dumps of the wrapmore.exe process, and isolated dynamic analysis of the second‑stage binary.

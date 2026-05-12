@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 22c4774ed8bbf4e94c2bf334036c83e5ed028fdcab244dc19b6d3e10246e76b8 is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x000cb79a. The file contains 473 imports and lists suspicious sections including CODE, DATA, BSS, and .tls. The file type and machine type fields are empty in the telemetry. The sample was observed executing from the path C:\Users\comp\AppData\Local\Temp\22C4774ED8BBF4E94C2B.exe.
+
+2. Behavioral Analysis
+
+The process launched from the user's Temp directory and accessed a broad range of files associated with numerous web browsers, including Chrome, Vivaldi, Opera, Yandex, CocCoc, Epic Privacy Browser, and many others, specifically targeting Login Data and Web Data files. It also accessed FTP client configuration files for FileZilla, Cyberduck, SmartFTP, FlashFXP, and additional applications, as well as email client data for Opera Mail, Thunderbird, and IncrediMail. The process queried registry keys under HKEY_LOCAL_MACHINE and HKEY_CURRENT_USER related to installed browsers, email clients, FTP tools, and locale and language configuration. It started the VaultSvc service and called vaultcli.dll functions including VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem, VaultCloseVault, and VaultFree. A mutex named 14E11E0BF783BCDB0BD10C30 was created. The process also accessed files in C:\Users\comp\AppData\Roaming\BF783B\, including BCDB0B.lck and BCDB0B.exe. Cryptographic API calls from cryptsp.dll were observed, including CryptAcquireContextW, CryptCreateHash, CryptHashData, CryptGetHashParam, CryptImportKey, CryptDecrypt, CryptSetKeyParam, CryptDestroyKey, CryptDestroyHash, and CryptReleaseContext. The process called NetUserGetInfo from netapi32.dll and LookupAccountSidLocalW from sechost.dll. It also called GetFileVersionInfoA and VerQueryValueA from version.dll. Registry keys under HKEY_CURRENT_USER\whomami.tk\ebuka\fre.php and its subkey BF783B were accessed.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network-related DLLs were observed in this telemetry. The network array and network_dlls array are both empty. The process did interact with the LanmanWorkstation service parameters through the registry, reading the RpcCacheTimeout value, but no actual network connections were recorded.
+
+4. Persistence and Execution Assessment
+
+The process created a file at C:\Users\comp\AppData\Roaming\BF783B\BCDB0B.exe and a corresponding lock file BCDB0B.lck in the same directory. It also wrote registry entries under HKEY_CURRENT_USER\whomami.tk\ebuka\fre.php\BF783B. One hypothesis is that the executable placed in the Roaming\BF783B directory and the associated registry key may serve as a persistence mechanism, though no explicit autostart registry entries such as Run keys were observed in this telemetry. The started VaultSvc service interaction combined with vaultcli.dll API calls suggests the process accessed the Windows credential vault. No new services were created.
+
+5. Uncertainty and Observational Limits
+
+The telemetry does not capture the contents of files read or written, so it is unknown what data was extracted from the browser Login Data files, FTP configurations, or email client data. The absence of network telemetry means it remains unclear whether data was exfiltrated or whether the sample communicates with external infrastructure. The purpose of the cryptographic API calls cannot be confirmed without observing the data being hashed or decrypted. The registry key path whomami.tk/ebuka/fre.php is unusual and its full significance is not determinable from the JSON alone. Dynamic analysis with network capture, memory forensics, and file content inspection would be necessary to resolve these gaps.

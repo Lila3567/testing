@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 e665271dcec79c52d3605851b649092d4abe2add86b08a7d5fe8fcfce37b6008 is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x0006ac6a. The file contains an overlay of 0x000000ee bytes and imports 629 functions. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry.
+
+2. Behavioral Analysis
+
+The sample executed a series of commands including launching C:\Windows\splwow64.exe with argument 8192, executing a file named E665271DCEC79C52D360.exe from the user's Temp directory with the flag --b240d5e4, and subsequently launching C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe. Files observed in the telemetry include E665271DCEC79C52D360.exe in the Temp directory, dmibody.exe and cplfsi.exe under AppData\Local subdirectories, a Zone.Identifier alternate data stream on cplfsi.exe, and cache database files under Microsoft\Windows\Caches. The registry activity is extensive, with the majority of keys relating to file extension associations under HKEY_CLASSES_ROOT and HKEY_CURRENT_USER\Software\Classes for hundreds of file types. Additional registry interactions include printer‑related keys under HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Print, Explorer policy keys, international locale settings, security provider configurations, and a custom application path key for the Temp executable. Two mutexes were created: Local\WinSpl64To32Mutex_ef41_0_2000 and Global\I5C3A8244 and Global\M5C3A8244. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network‑related DLLs were observed in this telemetry. The API calls include GetSystemInfo, GetVersionExA, and GetTickCount which retrieve system information. The sample also called QueryPerformanceCounter. Printer‑related API calls from winspool.drv include OpenPrinterA, OpenPrinterW, ClosePrinter, StartDocPrinterW, AddPrinterW, EnumPrintersW, SetPrinterW, GetPrinterW, DeletePrinterDriverExW, AddPrinterDriverExW, DocumentPropertiesW, and many additional functions. Cryptographic functions from cryptsp.dll include CryptAcquireContextA, CryptCreateHash, CryptDeriveKey, CryptEncrypt, CryptHashData, and CryptReleaseContext. The sample also called CoCreateInstance, LoadLibraryA, GetProcAddress, VirtualAlloc, and VirtualProtect. Code injection activity was not directly observed despite the presence of VirtualAlloc and VirtualProtect calls.
+
+4. Persistence and Execution Assessment
+
+The sample placed cplfsi.exe in C:\Users\comp\AppData\Local\cplfsi\ and registered an App Paths key for the Temp executable at HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\E665271DCEC79C52D360.exe. One hypothesis is that the App Paths registration could facilitate execution discovery. No services were created and no traditional persistence registry keys such as Run keys were observed in this telemetry. The absence of explicit persistence mechanisms may suggest that persistence is achieved through other means not captured, or that the sample relies on the dropped cplfsi.exe binary for continued execution.
+
+5. Uncertainty and Observational Limits
+
+The telemetry lacks network activity data, so any outbound communication behavior remains unknown. The contents of the file operations, including what was written to the cache database files and the Zone.Identifier stream, were not captured. The purpose of the extensive file extension registry associations is unclear from the telemetry alone. Additional analysis including network traffic capture, memory forensics, and dynamic execution with extended monitoring would help clarify these gaps.

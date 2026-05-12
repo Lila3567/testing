@@ -1,0 +1,18 @@
+Executive Overview
+The sample’s SHA‑256 hash is 9b318375106f18aa264338b083575da3af58679f1369e4cfcb4650bb7200e8b7. The PE header does not specify a file type or a machine architecture. The binary is unsigned, its reported checksum (0x000ce74c) differs from the calculated checksum (0x001d162e), and it contains an overlay of 0x00108ae3 bytes. The import table lists 363 imported functions.
+
+Behavioral Summary
+The executable loads the Visual Basic runtime library (MSVBVM60.DLL) and makes extensive calls to its internal helper functions, indicating it is a VB6‑compiled program. It also imports a wide range of Windows APIs, including registry manipulation (advapi32.dll), COM activation (ole32.dll), file execution (shell32.dll), and many utility functions from oleaut32.dll. The presence of ShellExecuteA suggests the sample may launch or download additional files. No network activity is recorded in the captured data.
+
+Artifacts
+Key artifacts observed include:
+- The command line used to execute the payload: C:\Users\comp\AppData\Local\Temp\9B318375106F18AA2643.exe 
+- Files written to disk: the executable itself in the Temp folder, a configuration file (9B318375106F18AA2643.exe.cfg), and several system files referenced (e.g., staticcache.dat, uxtheme.dll.Config).
+- Registry modifications covering a large set of keys, notably entries under HKLM\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\explorer\FolderDescriptions, numerous CLSID and ShellFolder entries, and persistence‑related keys such as HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\AllowFileCLSIDJunctions and HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer\NoCommonGroups. The sample also registers a COM object with CLSID {DFFACDC5-679F-4156-8947-C5C76BC0B67F}.
+- No network connections, loaded libraries, or mutexes were observed during execution.
+
+Indicators
+The binary exhibits several static indicators of compromise:
+- Checksum mismatch (reported 0x000ce74c vs actual 0x001d162e).
+- Large overlay section of 0x00108ae3 bytes, often used to hide additional payloads.
+- Unsigned PE

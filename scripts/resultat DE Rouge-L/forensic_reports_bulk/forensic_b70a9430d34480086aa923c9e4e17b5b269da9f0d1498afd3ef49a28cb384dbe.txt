@@ -1,0 +1,25 @@
+Executive Overview
+The examined file is a Windows PE executable with SHA‑256 hash b70a9430d34480086aa923c9e4e17b5b269da9f0d1498afd3ef49a28cb384dbe. The binary is unsigned, its reported and actual checksums match (0x00135f9e), and it imports 667 API functions, indicating a complex payload.
+
+Behavioral Summary
+Static analysis reveals extensive use of Windows APIs for system manipulation, persistence, credential access, and network communication. The sample performs registry operations (RegCreateKeyExW, RegSetValueExW, RegDeleteKeyW, RegQueryValueExW) for persistence, creates and modifies security descriptors, and enumerates security tokens. It interacts with the file system (CreateFileW, WriteFile, DeleteFileW, CopyFileW), manipulates processes (CreateProcessW, CreateThread, VirtualAlloc, VirtualAllocEx, WriteProcessMemory), and invokes networking APIs (WSAStartup, socket, connect, send, recv, InternetOpenW, HttpOpenRequestW, HttpSendRequestW, InternetReadFile). It also queries system information (GetComputerNameW, GetUserNameW, GetSystemInfo, IsDebuggerPresent) and uses cryptographic functions (CryptAcquireContextA, CryptCreateHash, CryptHashData). Multiple mutexes (14E11E0BF783BCDB0BD10C30) are created, and the VaultSvc service is started, suggesting interaction with Windows Credential Vault.
+
+File System Artifacts
+The executable is written to the temporary directory as C:\Users\comp\AppData\Local\Temp\B70A9430D34480086AA9.exe and appears to create additional files in the same location, including a copy with a .Local subfolder. The sample also references numerous user profile files, notably many browser credential stores (Chrome, Firefox, Edge, Opera, Vivaldi, etc.) and configuration files across a wide range of applications (e.g., WinRAR, Comodo, Bitvise, PuTTY, FileZilla, etc.). Several startup shortcuts and registry Run entries under HKCU and HKLM point to the temporary executable, indicating attempts to achieve persistence on system reboot.
+
+Registry Modifications
+A large set of registry keys are accessed or modified, covering:
+- Persistence keys (e.g., HKLM\Software\Microsoft\Windows\CurrentVersion\Run, HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer)
+- Shell extensions and CLSID registrations (e.g., {DFFACDC5‑679F‑4156‑8947‑C5C76BC0B67F})
+- Explorer namespace extensions and folder descriptions under Wow6432Node
+- UserAssist entries recording execution of various utilities, suggesting the malware masquerades as legitimate tools
+- Image execution options for the sample (HKLM\Software\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\B70A9430D34480086AA9.exe)
+- Policies affecting network and security features
+- Credential vault and AppCompat settings
+These modifications support stealth, persistence, and potential credential harvesting.
+
+Mutexes and Services
+The malware creates the named mutex “14E11E0BF783BCDB0BD10C30”, likely to prevent multiple instances. It also initiates the VaultSvc service, which manages Windows Credential Vault, indicating possible extraction of stored credentials.
+
+Network Activity
+Network calls are performed via Winsock and WinInet APIs. The sample initializes Winsock

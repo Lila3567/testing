@@ -1,0 +1,32 @@
+1. Executive Overview
+
+The sample with SHA256 2ac4a9161eae4695de4a8ac6f0c28b5cd75e911412b90539038695f3a6853159 is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x00085e7c. The file contains 784 imported functions and has an overlay region of 0xbd bytes. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry. The binary was observed executing from the user's Temp directory and subsequently launching a second executable from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample executed via the command line with the argument "--e671ef17" from the path C:\Users\comp\AppData\Local\Temp\2AC4A9161EAE4695DE4A.exe. It subsequently launched C:\Users\comp\AppData\Local\dmibody\dmibody.exe with the argument "--95f1de16". A third file, msptermtangent.exe, was observed under AppData\Local\msptermtangent\. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208. API calls spanned multiple DLLs including:
+
+- KERNEL32.dll: 170 imported functions covering file, memory, process, and string operations.
+- USER32.dll: 179 imported functions covering window, message, and input operations.
+- GDI32.dll: 90 imported functions covering drawing, device‑context, and font operations.
+- ADVAPI32.dll: registry and security‑descriptor operations.
+- OLEAUT32.dll: SafeArray and Variant operations.
+- ole32.dll: COM initialization and class operations.
+- WINSPOOL.DRV: 96 imported functions covering printer management, port configuration, job scheduling, and driver installation (examples: OpenPrinterW, ClosePrinter, EnumPrintersW, AddPrinterW, DeletePrinterW, StartDocPrinterW, SetPrinterW).
+- cryptsp.dll: CryptAcquireContextW, CryptCreateHash, CryptEncrypt, CryptImportKey, CryptExportKey.
+- dhcpcsvc.dll: DhcpRequestParams.
+- iphlpapi.dll: GetAdaptersAddresses.
+
+Registry activity was extensive, involving thousands of keys under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\Classes, primarily modifying file‑extension associations, SystemFileAssociations, PerceivedType values, and OpenWithProgids entries. Additional modifications included COM class and interface registrations under CLSID and Interface keys, Internet Settings under WPAD, Explorer policies, and tracing configuration for dmibody under RASAPI32 and RASMANCS.
+
+3. System and Network Interaction
+
+No network activity was captured in this telemetry. The network array is empty and no network‑related DLLs were loaded. The DhcpRequestParams and GetAdaptersAddresses calls appear to gather local network‑interface information rather than initiate network communication. The large number of file‑extension association changes suggests interaction with the shell’s file‑association system. The WINSPOOL.DRV calls indicate interaction with the print‑spooler subsystem, including enumeration and manipulation of printers, ports, monitors, print processors, and printer drivers.
+
+4. Persistence and Execution Assessment
+
+No services were created or started during the observed execution. Traditional persistence mechanisms such as Run keys or scheduled tasks were not recorded. The sample wrote files to C:\Users\comp\AppData\Local\dmibody\dmibody.exe and C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe, and it registered COM class entries under HKEY_CLASSES_ROOT\CLSID and HKEY_CURRENT_USER\Software\Classes\CLSID for the mfccalc.calculator ProgID. Persistence may be achieved by the secondary dmibody.exe binary or through the extensive file‑extension association modifications, but this cannot be confirmed from the available data.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network connections, DNS queries, or HTTP requests were captured, leaving the sample’s communication behavior unknown. The contents of the files written to disk were not analyzed, and the functionality of dmibody.exe and msptermtangent.exe was not observed beyond their file paths. The purpose of the cryptographic API calls cannot be determined without examining the processed data. The Zone.Identifier alternate data stream on dmibody.exe was accessed but its contents were not recorded. The extensive file‑extension association registry modifications lack a clear explanation from the telemetry alone. No direct evidence of code injection was observed despite the presence of VirtualAlloc, VirtualProtect, and CreateThread calls. Further dynamic analysis with network capture, memory forensics, and reverse engineering of the dropped binaries would be necessary to resolve these ambiguities.

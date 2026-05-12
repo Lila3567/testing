@@ -1,0 +1,3 @@
+SHA256,Predicted,GroundTruth,IsCorrect
+7b8d287774ffee6a082ee51134f5920bdfe1ba4cc74e0fe639413e3afb90801f,Emotet,Trickbot,FALSE
+7d711c3d348757c648a01f25ad83e4d3584d4c9f897e5c3abe183405ce91dfbc,Emotet,Trickbot,FALSE

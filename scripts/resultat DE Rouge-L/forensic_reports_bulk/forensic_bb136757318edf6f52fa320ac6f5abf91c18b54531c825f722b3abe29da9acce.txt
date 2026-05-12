@@ -1,0 +1,27 @@
+1. Executive Overview
+The file with SHA‑256 bb136757318edf6f52fa320ac6f5abf91c18b54531c825f722b3abe29da9acce is unsigned and has a PE header checksum mismatch (reported 0x000807c0, actual 0x000787c1), indicating modification after compilation. No suspicious sections or overlay data were detected. The import table contains 670 API entries, showing extensive use of Windows libraries for graphics, registry, file handling, window management, printing, cryptography, and COM.
+
+2. Behavioral Analysis
+Observed command lines:
+- C:\Windows\splwow64.exe 8192
+- C:\Users\comp\AppData\Local\Temp\BB136757318EDF6F52FA.exe --dc55d210
+- "C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe"
+- C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe --dc55d210
+Two copies of BB136757318EDF6F52FA.exe with associated manifest and config files reside in the Temp folder, and a copy of cplfsi.exe with its own manifests and config files is stored in C:\Users\comp\AppData\Local\cplfsi. An alternate data stream named cplfsi.exe:Zone.Identifier indicates the file originated from an Internet download.
+
+Evasion‑related APIs observed include IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, Sleep, FindWindowA and GetForegroundWindow. Memory is allocated via VirtualAlloc; no injection APIs such as WriteProcessMemory or CreateRemoteThread appear. Discovery APIs include GetVersionExA and LookupAccountNameLocalW. Execution APIs include GetProcAddress, LoadLibraryA, and CoCreateInstance, reflecting dynamic loading and COM usage.
+
+Three mutexes were created:
+Local\WinSpl64To32Mutex_ef41_0_2000,
+Global\I5C3A8244,
+Global\M5C3A8244.
+No services were started or created.
+
+3. System Interaction
+Network activity was not recorded; both the network and network_dlls arrays are empty. Registry activity spans many HKLM and HKCU keys, notably print‑spooler keys under HKLM\System\CurrentControlSet\Control\Print and an App Paths entry at HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\BB136757318EDF6F52FA.exe. A custom branch “spiro” with recent‑file and settings subkeys exists under HKCU\Software\Local AppWizard-Generated Applications\spiro. Numerous file‑extension and ProgID keys under HKEY_CLASSES_ROOT are accessed, indicating broad system enumeration. The API call list confirms heavy use of ADVAPI32, GDI32, KERNEL32, USER32, WINSPOOL.DRV, ole32, oleaut32, cryptsp and many other libraries, supporting interaction with the printing subsystem.
+
+4. Persistence Assessment
+cplfsi.exe and its supporting files are located in a persistent AppData\Local\cplfsi directory. The executable’s path is registered in the App Paths key, allowing execution without Run/RunOnce entries. The “spiro” registry branch stores configuration data that persists across reboots, providing an additional persistence mechanism.
+
+5. Uncertainty and Observational Limits
+No network connections were observed, so external communication cannot be confirmed. VirtualAlloc usage is noted but its purpose remains unclear without injection calls. The role of dmibody.exe (present in C:\Users\comp\AppData\Local\dmibody) is not evident from the captured API activity. Continued monitoring for scheduled tasks, delayed file writes, or later network traffic would help clarify these unknowns.

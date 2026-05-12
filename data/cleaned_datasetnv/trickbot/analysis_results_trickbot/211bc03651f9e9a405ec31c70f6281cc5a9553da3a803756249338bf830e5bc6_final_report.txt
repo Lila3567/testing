@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 211bc03651f9e9a405ec31c70f6281cc5a9553da3a803756249338bf830e5bc6 is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value 0x00066b33 and the actual computed value 0x0006c845. The file contains 541 imported functions and carries a small overlay of 0xC8 bytes. No suspicious sections were flagged. The binary was observed executing from the user's Temp directory and subsequently launching a second executable from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The initial process 211BC03651F9E9A405EC.exe was launched with the argument --12be798f from C:\Users\comp\AppData\Local\Temp\. It subsequently spawned dmibody.exe located at C:\Users\comp\AppData\Local\dmibody\dmibody.exe with the argument --95f1de16. A third file, msptermtangent.exe, was observed at C:\Users\comp\AppData\Local\msptermtangent\. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208. Extensive registry interaction was observed, with hundreds of keys queried or accessed under HKEY_LOCAL_MACHINE\SOFTWARE\Classes and HKEY_CURRENT_USER\Software\Classes, predominantly involving SystemFileAssociations for a wide range of file extensions. Additional registry activity included reads under Internet Settings (WPAD configuration), Explorer policies, NLS/locale data, font and language pack configuration, COM interface and CLSID registration, tracing configuration for dmibody under RASAPI32 and RASMANCS, and profile list enumeration. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network‑related DLLs were observed in this telemetry. The process loaded dhcpcsvc.dll and called DhcpRequestParams, and also called RasConnectionNotificationW from rasapi32.dll and GetAdaptersAddresses from iphlpapi.dll, indicating programmatic interaction with network adapter and RAS configuration APIs. However, no actual network connections or data transmissions were recorded. The absence of observable network traffic may indicate that network operations were not triggered during the execution window or that the sample did not reach a network‑capable execution phase within the sandbox.
+
+4. Persistence and Execution Assessment
+
+No explicit persistence mechanisms such as services, run keys, or scheduled tasks were observed in this telemetry. The sample wrote to the AppData\Local\dmibody\ directory and executed dmibody.exe from that location, which suggests a secondary payload was staged. One hypothesis is that persistence may be delegated to the secondary binary dmibody.exe rather than the initial launcher. Another hypothesis is that the execution was incomplete within the sandbox timeframe and persistence‑related actions were not reached. The registry tracing keys under dmibody_RASAPI32 and dmibody_RASMANCS suggest the spawned binary may have diagnostic or logging configuration, but no persistence‑related registry writes were directly observed.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network connections were recorded despite the presence of network‑configuration APIs, making it unclear whether the sample attempted and failed to reach external hosts or simply did not initiate communication. The contents and behavior of dmibody.exe and msptermtangent.exe were not captured, so their role in the execution chain remains unknown. The purpose of the extensive file‑extension registry enumeration is ambiguous from API calls alone. No process injection, file write contents, or cryptographic operations on specific data were observable. Dynamic analysis with longer execution windows, full network capture, and memory forensics would help clarify the relationship between the three executables and determine whether additional stages were suppressed or evaded.

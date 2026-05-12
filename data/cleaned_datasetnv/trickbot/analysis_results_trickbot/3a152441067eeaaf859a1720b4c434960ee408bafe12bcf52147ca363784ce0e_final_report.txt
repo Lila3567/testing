@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 3a152441067eeaaf859a1720b4c434960ee408bafe12bcf52147ca363784ce0e is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value of 0x00070d95 and the actual computed value of 0x00072a96. The file contains an overlay of 0x000001e5 bytes and imports 670 functions across multiple DLLs. No suspicious sections were identified. The binary was observed executing from the user's Temp directory and subsequently launching a second executable from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample executed as "C:\Users\comp\AppData\Local\Temp\3A152441067EEAAF859A.exe" with the command-line argument "--fc374e21". It subsequently spawned "C:\Users\comp\AppData\Local\dmibody\dmibody.exe" with the argument "--95f1de16". A third file path, "C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe", appears in the file list though no command-line invocation was recorded for it. The process created three mutexes: "Global\I5C3A8244", "Global\M5C3A8244", and "IESQMMUTEX_0_208". Extensive registry interaction was observed, with hundreds of keys queried or modified under HKEY_CLASSES_ROOT, HKEY_LOCAL_MACHINE\SOFTWARE, and HKEY_CURRENT_USER, predominantly relating to file extension associations, COM class registrations, shell compatibility entries, and Internet Settings. Registry keys specific to the dropped binary dmibody.exe were accessed under tracing and Internet Settings paths. No services were started or created during execution.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network-related DLLs were observed in this telemetry. The sample called iphlpapi.dll.GetAdaptersAddresses and dhcpcsvc.dll.DhcpRequestParams, which retrieve network adapter information and DHCP parameters respectively. It also accessed rasapi32.dll.RasConnectionNotificationW and referenced rasphone.pbk files under the user's Network Connections registry path. Internet Settings registry keys under HKEY_CURRENT_USER were queried, including WPAD proxy detection values. Despite these API calls and registry references, no actual network connections or DNS resolutions were recorded.
+
+4. Persistence and Execution Assessment
+
+The sample dropped dmibody.exe into "C:\Users\comp\AppData\Local\dmibody\" and executed it, suggesting a staged execution model. The original binary registered an App Paths key under both HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE for "3A152441067EEAAF859A.exe". One hypothesis is that the dropped dmibody.exe component may carry forward execution independently. However, no traditional persistence mechanisms such as Run key modifications, scheduled tasks, or service creation were observed in this telemetry. The absence of explicit persistence artifacts within the observed window does not rule out persistence established by the secondary binary or through mechanisms not captured during the monitoring period.
+
+5. Uncertainty and Observational Limits
+
+Several important aspects remain unresolved. The purpose of the msptermtangent.exe file path listed in the telemetry is unclear since no execution command was recorded for it. The extensive registry enumeration across hundreds of file extension keys does not reveal a specific targeted behavior from the telemetry alone. No network connections were observed despite the presence of network-information APIs, leaving it uncertain whether network activity was attempted and blocked, deferred, or conditional. The contents and behavior of dmibody.exe were not independently analyzed here. Dynamic analysis of the dropped binary, combined with static examination of both executables and monitoring over a longer execution window, would help clarify the full execution chain and any deferred or conditional behaviors not captured in this report.

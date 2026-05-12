@@ -1,0 +1,8 @@
+{
+  "last_idx": 1,
+  "last_file": "7d711c3d348757c648a01f25ad83e4d3584d4c9f897e5c3abe183405ce91dfbc.json",
+  "predicted": "Emotet",
+  "ground_truth": "Trickbot",
+  "is_correct": false,
+  "timestamp": "2026-05-12 19:06:40"
+}

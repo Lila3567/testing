@@ -1,0 +1,18 @@
+1. Executive Overview
+The sample’s SHA‑256 is b16bbf8224266d5f064c16c846c072b1a966629265563483089fb698693a6595. It is unsigned, shows a checksum mismatch (reported 0x000bb24f vs actual 0x000bb2ce), contains a suspicious .didat section, has a 0x7f‑byte overlay, and imports 736 distinct APIs. Notable imports include ADVAPI32, KERNEL32, GDI32, USER32, OLEAUT32, WINSPOOL.DRV, CRYPTSP, CRYPTBASE, IPHLPAPI, DHCPPCSVc, and XMLLITE.
+
+2. Behavioral Analysis
+The executable B16BBF8224266D5F064C.exe was launched from the Temp folder with the argument “--5b402569”. It then started dmibody.exe from the user’s AppData\Local\dmibody directory with the argument “--95f1de16”. A separate binary, msptermtangent.exe, appears in the file list but no execution was observed. Three mutexes were created: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+Evasion‑tagged APIs observed: GetTickCount, QueryPerformanceCounter, Sleep, GetForegroundWindow. Injection‑tagged APIs: CreateThread, VirtualAlloc, VirtualProtect. Discovery APIs include GetSystemInfo and GetVersionExA. Execution‑related APIs include GetProcAddress, LoadLibraryA, and CoCreateInstance. Persistence‑related imports are RegCreateKeyExA and RegSetValueExA.
+
+Registry activity covers many HKEY_CLASSES_ROOT CLSID entries, Wow6432Node COM interface proxy‑stub registrations, extensive file‑association keys, Internet Settings (including DefaultConnectionSettings), WPAD configuration keys, and Control Panel personalization keys for desktop slideshow. Tracing configuration keys under HKLM\SOFTWARE\Wow6432Node\Microsoft\Tracing\dmibody_RASAPI32 and dmibody_RASMANCS are also written.
+
+3. System and Network Interaction
+No network connections, DNS lookups, or URI accesses were captured; the network array is empty. The import list includes numerous WINSPOOL.DRV functions, indicating possible printer‑job handling. Calls to GetAdaptersAddresses (IPHLPAPI) and DhcpRequestParams (DHCPPCSVc) appear without observable network traffic. XML parsing functions CreateXmlReader and CreateXmlReaderInputWithEncodingName (XMLLITE) are used. Cryptographic activity includes CryptAcquireContext, CryptCreateHash, CryptGenKey, CryptImportKey, CryptEncrypt, CryptExportKey and SystemFunction036 (CRYPTBASE), suggesting hashing and encryption operations.
+
+4. Persistence and Execution Assessment
+Persistence is indicated by registry writes via RegCreateKeyExA and RegSetValueExA, including registration of the binary under HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\B16BBF8224266D5F064C.exe. The presence of dmibody.exe in the AppData\Local\dmibody folder and its Zone.Identifier alternate data stream further support persistence. CTF Compatibility entries for both B16BBF8224266D5F064C.exe and dmibody.exe are recorded. A slideshow.ini file is created and Control Panel slideshow settings are modified, likely to blend activity with normal user behavior. No Run‑key, scheduled‑task, or service‑creation entries were observed.
+
+5. Uncertainty and Observational Limits
+Telemetry lacks network data and detailed process hierarchy, leaving parent‑child relationships ambiguous. The role of msptermtangent.exe remains unclear. While many file‑association keys were altered, their precise intent cannot be determined from the available data. Tracing registry entries may enable internal diagnostics or logging, but their effect is unknown. No WriteProcessMemory or other direct code‑injection artifacts were captured, so the extent of in‑memory payload execution cannot be confirmed without a memory dump.

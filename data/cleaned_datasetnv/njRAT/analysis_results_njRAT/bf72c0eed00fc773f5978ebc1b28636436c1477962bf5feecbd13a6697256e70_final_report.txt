@@ -1,0 +1,23 @@
+1. Executive Overview
+
+The sample with SHA256 bf72c0eed00fc773f5978ebc1b28636436c1477962bf5feecbd13a6697256e70 is an unsigned PE file exhibiting a checksum mismatch between the reported value 0x0008da6c and the actual computed value 0x0008da9c. The file contains 667 imported functions and has an overlay region of 0x30 bytes. No suspicious sections were identified. The file was initially executed from the user's Temp directory and subsequently spawned a second executable in the AppData\Local\cplfsi directory.
+
+2. Behavioral Analysis
+
+The sample was first observed executing as C:\Users\comp\AppData\Local\Temp\BF72C0EED00FC773F597.exe with the command‑line argument --91358dc1. It then launched C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe with the argument --7e96ca0a. A file named dmibody.exe was also observed at C:\Users\comp\AppData\Local\dmibody.exe, though no execution command for it was recorded. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+API activity was extensive. KERNEL32.dll functions were used for file operations, memory management, process enumeration, and string manipulation. ADVAPI32.dll calls included RegCreateKeyExA and RegSetValueExA, both tagged as persistence‑related. GDI32.dll was imported 86 times for graphics rendering, font handling, and device‑context management. USER32.dll was imported 164 times for window creation, message handling, and input processing. WINSPOOL.DRV was imported 96 times, providing printer‑related functionality such as OpenPrinterA, ClosePrinter, EnumPrintersW, AddPrinterW, DeletePrinterDriverExW, StartDocPrinterW, SetPrinterW, GetPrinterW, and DocumentPropertiesW. Cryptographic functions from cryptsp.dll included CryptAcquireContextA, CryptCreateHash, CryptEncrypt, CryptImportKey, and CryptExportKey. The process also called ole32.dll.CoCreateInstance, xmllite.dll.CreateXmlReader, and iphlpapi.dll.GetAdaptersAddresses.
+
+Registry activity was dominated by file‑extension and file‑type association keys under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\Classes, covering hundreds of extensions. Additional registry access included Internet Settings WPAD configuration, tracing keys under cplfsi_RASAPI32 and cplfsi_RASMANCS, shell‑folder paths, and various Explorer policy keys. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. The network and network_dlls arrays are both empty. Although Internet Settings registry keys related to WPAD auto‑proxy detection and the GetAdaptersAddresses API call were present, no actual network connections, DNS queries, or HTTP requests were recorded. One hypothesis is that the sample may have attempted network‑related initialization that did not complete within the observation window, or that network activity was suppressed by the execution environment.
+
+4. Persistence and Execution Assessment
+
+The sample exhibits several artifacts suggestive of persistence behavior. The RegCreateKeyExA and RegSetValueExA API calls are tagged as persistence‑related in the telemetry. The file copied itself from the Temp directory to C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe, and the corresponding App Paths registry keys were created for both the original and the copied executable. Tracing registry keys were set under cplfsi_RASAPI32 and cplfsi_RASMANCS, which may facilitate diagnostic logging of the component. However, no services were created, no run keys were explicitly set, and no scheduled tasks were observed. One hypothesis is that the sample relies on the App Paths registration or another mechanism not fully captured in this telemetry for persistence. The absence of traditional run‑key modifications may indicate either an incomplete execution chain or an alternative persistence strategy.
+
+5. Uncertainty and Observational Limits
+
+Several important aspects of this sample remain unresolved. The dmibody.exe file was observed on disk but no execution command or API activity associated with it was recorded, leaving its role unclear. The purpose of the two command‑line arguments --91358dc1 and --7e96ca0a cannot be determined from the telemetry alone. The extensive registry enumeration of file extensions does not reveal whether any values were modified or merely queried. No network traffic was captured despite the presence of networking‑related APIs and registry keys. The relationship between the original Temp executable and the cplfsi.exe copy is not fully established. Additional analysis, including dynamic execution with network simulation, memory forensics, and static analysis of both executables, would help clarify the sample's full capabilities and intent.

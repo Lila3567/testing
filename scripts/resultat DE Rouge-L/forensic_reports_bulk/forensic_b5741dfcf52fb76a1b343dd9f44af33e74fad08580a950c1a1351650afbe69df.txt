@@ -1,0 +1,23 @@
+1. Executive Overview
+The sample’s SHA‑256 is b5741dfcf52fb76a1b343dd9f44af33e74fad08580a950c1a1351650afbe69df. It is an unsigned PE file with a checksum mismatch (reported 0x00000000, actual 0x000cd1ec), indicating post‑compilation modification. The binary imports 476 functions and contains four suspicious sections: CODE, DATA, BSS and .tls. No overlay data was detected. Execution originated from C:\Users\comp\AppData\Local\Temp\B5741DFCF52FB76A1B34.exe, a typical temporary staging location.
+
+2. Behavioral Analysis
+The sample launched itself using the command shown in the JSON and dropped four companion files in the same Temp folder: B5741DFCF52FB76A1B34.ENU, B5741DFCF52FB76A1B34.EN and their DLL equivalents. Observed API usage falls into several categories:
+- Evasion: GetTickCount, QueryPerformanceCounter, Sleep, FindWindowA, GetForegroundWindow.
+- Injection: CreateThread, VirtualAlloc, VirtualProtect.
+- Discovery: GetSystemInfo, GetVersionExA.
+- Execution: GetProcAddress, LoadLibraryA.
+The sample enumerated a broad set of registry keys, including those for browser installations (Firefox, Chrome, Safari, SeaMonkey, Cyberfox, Pale Moon, Waterfox), FTP clients (FileZilla, Total Commander, WinRAR, PuTTY, KiTTY, SecureFX), email clients (Thunderbird, Outlook, Postbox, FossaMail, IncrediMail), and system keys such as:
+* HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography\MachineGuid
+* HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\GRE_Initialize
+* HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Error Reporting\WMR and its Wow6432Node counterpart.
+One mutex (14E11E0BF783BCDB0BD10C30) was created. The VaultSvc service was started, matching the observed vaultcli.dll calls.
+
+3. System and Network Interaction
+The network arrays are empty; no network connections were recorded. The malware heavily interacts with the file system and Windows Credential Vault. It uses vaultcli.dll functions (VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem, VaultCloseVault, VaultFree) to harvest stored credentials. It accesses SQLite credential stores (Login Data, Web Data) from numerous browsers and reads configuration files from many FTP, email, and note‑taking applications. Additional DLLs (NETAPI32.DLL, netutils.dll, srvcli.dll) are copied into the Temp folder. A BF783B directory was created in %APPDATA% containing BCDB0B.lck and BCDB0B.exe.
+
+4. Persistence and Execution Assessment
+Persistence is achieved by writing BCDB0B.exe and its lock file to C:\Users\comp\AppData\Roaming\BF783B, a location that persists across logons. A registry entry with a URL‑style name (http://temlok.mypi.co/ml/tmb/panel/fre.php\BF783B) was created under HKEY_CURRENT_USER, a technique that can evade simple key‑monitoring rules. No Run/RunOnce or scheduled‑task entries are evident in the supplied data.
+
+5. Uncertainty and Observational Limits
+The lack of network activity leaves the exfiltration mechanism unknown. The exact purpose of the ENU/EN files and their relationship to BCDB0B.exe remain unclear. Further analysis should include longer‑duration dynamic monitoring, memory forensics to locate decrypted payloads, and simulated C2 endpoints to capture any latent network behavior. The empty file_type and machine_type fields confirm that architecture details were not supplied in the telemetry.

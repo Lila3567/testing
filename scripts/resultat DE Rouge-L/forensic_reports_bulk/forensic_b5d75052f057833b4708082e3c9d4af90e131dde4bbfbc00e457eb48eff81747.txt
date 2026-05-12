@@ -1,0 +1,19 @@
+Executive Overview
+The sample hashes to SHA256 b5d75052f057833b4708082e3c9d4af90e131dde4bbfbc00e457eb48eff81747. It is an unsigned PE file. The checksum stored in the header (0x000f7c7f) does not match the computed checksum (0x00110362). The import table lists 680 distinct API functions, indicating a broad attack surface. Both the file‑type and machine‑type fields reported by the analysis are empty.
+
+Behavioral Analysis
+The executable is run from C:\Users\comp\AppData\Local\Temp\B5D75052F057833B4708.exe. It launches cmd.exe with a command chain that invokes timeout.exe for one second and then deletes the original executable, achieving self‑deletion. The program calls several anti‑analysis APIs, including IsDebuggerPresent, QueryPerformanceCounter, GetTickCount64, GetForegroundWindow, FindWindowW, Sleep, and timeGetTime, to detect debugging or sandbox environments and to introduce delays.
+
+Indicators of Compromise
+Discovery‑related calls: GetUserNameW, GetComputerNameW, GetSystemInfo, IsWow64Process, GetNativeSystemInfo.  
+Injection‑related calls: CreateThread, VirtualAlloc, VirtualAllocEx, WriteProcessMemory.  
+Execution‑related calls: CreateProcessW, GetProcAddress, LoadLibraryA, LoadLibraryExW, LoadLibraryW, ShellExecuteExW, ShellExecuteW, CoCreateInstance.  
+The binary creates three named mutexes: Local\ZoneAttributeCacheCounterMutex, Local\ZonesCacheCounterMutex, Local\ZonesLockedCacheCounterMutex.  
+Network‑related DLLs are imported (WSock32 functions and WinINet functions), but no network connections were observed.  
+Registry activity modifies a large number of keys, notably many under HKLM\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\explorer\FolderDescriptions, as well as keys such as HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Extensions\Blocked and numerous Internet Settings and policy keys.
+
+Additional Observations
+No services were started or created. The file list includes numerous system DLLs (e.g., KERNEL32.dll, USER32.dll, SHELL32.dll) and other system resources, confirming that standard Windows libraries are loaded during execution. The extensive registry modifications point to attempts to alter Explorer namespace behavior and Internet Explorer feature controls, likely to suppress prompts or hide malicious components.
+
+Overall Assessment
+The sample is a transient, self‑deleting utility that gathers system information, employs common anti‑analysis techniques, and makes wide registry changes aimed at modifying Explorer and Internet settings. Its behavior is consistent with a malicious tool designed to execute, clean up its artifacts, and prepare the environment for further malicious activity.

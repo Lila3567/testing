@@ -1,0 +1,32 @@
+1. Executive Overview
+
+The sample with SHA256 777cc0389073fe88a5668af086f2853ae4eb16f93c0044bcc967ba6bf0036fb1 is an unsigned PE file exhibiting a checksum mismatch between the reported value (0x000a233c) and the actual computed value (0x000a23f5). The file contains 710 imported functions and has an overlay of 185 bytes (0x000000b9). No suspicious sections were identified. The binary was executed from the user's Temp directory and subsequently spawned additional processes.
+
+2. Behavioral Analysis
+
+The sample was initially executed from C:\Users\comp\AppData\Local\Temp\777CC0389073FE88A566.exe with the command‑line argument --d7f03c1a. It then launched C:\Users\comp\AppData\Local\dmibody\dmibody.exe with the argument --95f1de16. A second file, msptermtangent.exe, was observed at C:\Users\comp\AppData\Local\msptermtangent.exe. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+API calls spanned multiple categories:
+- Registry manipulation (RegCreateKeyExA, RegSetValueExA, RegDeleteTreeA/W, and numerous other ADVAPI32 functions – 25 total calls).
+- File operations (CreateFileA, CopyFileA, DeleteFileA, MoveFileA, ReadFile, WriteFile – 25 total calls).
+- Process and thread management (CreateThread, LoadLibraryA, GetProcAddress, VirtualAlloc, VirtualProtect – 169 total calls from KERNEL32).
+- GDI32 graphics rendering functions – 88 total calls (including BitBlt, CreateCompatibleDC, TextOutA, StretchDIBits, etc.).
+- USER32 window management – 170 total calls (including CreateWindowExA, SetWindowTextA, SendMessageA, SetWindowsHookExA, etc.).
+- OLE/COM operations (CoCreateInstance, CoInitializeEx, CoTaskMemAlloc, SafeArray and Variant functions – 48 total calls from OLEAUT32).
+- Cryptographic functions (CryptAcquireContextA/W, CryptCreateHash, CryptEncrypt, CryptImportKey, CryptGenKey – 11 total calls from CRYPTSP).
+- WINSPOOL.DRV printer spooler operations – 95 total calls (including AddPrinterW, DeletePrinterDriverExW, EnumPrintersW, StartDocPrinterW, SetPrinterW, OpenPrinterW, etc.).
+- Additional DLLs observed include COMCTL32 (32 calls), ADVAPI32 (25 calls), OLE32 (25 calls), PROPSYS (9 calls), SHLWAPI (6 calls), SHELL32 (5 calls), SECHOST (2 calls), SETUPAPI (2 calls), UXTHEME (2 calls), COMDLG32 (1 call), CRYPTBASE (1 call), DHCPCSVC (1 call), DWMAPI (1 call), IPHLPAPI (1 call), KERNELBASE (1 call), LPK (1 call), NTDLL (1 call), NTMARTA (1 call), and RASAPI32 (1 call).
+
+Registry interactions included extensive file‑association keys under HKEY_CLASSES_ROOT\SystemFileAssociations and HKEY_CLASSES_ROOT for hundreds of extensions, explorer policy keys, internet settings (WPAD configuration), tracing configuration for dmibody under RASAPI32 and RASMANCS, and COM interface and CLSID registrations. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity was captured in this telemetry. The network and network_dlls arrays are empty. The sample did interact with system networking configuration through registry keys related to Windows Internet Settings (WPAD entries) and referenced rasphone.pbk under the user's Network Connections Pbk path. The dhcpcsvc.dll.DhcpRequestParams API was called, though no resulting network traffic was observed. One hypothesis is that the sample may conditionally initiate network communication based on environmental factors not exercised during this execution.
+
+4. Persistence and Execution Assessment
+
+The sample exhibits artifacts suggestive of persistence, though no explicit mechanism such as a created service or run‑key registry entry was directly observed. The file dmibody.exe was written to C:\Users\comp\AppData\Local\dmibody\ and executed with a command‑line argument, and a Zone.Identifier alternate data stream was associated with it. The extensive registry manipulation of file‑association keys could represent a mechanism to intercept file‑open operations. Tracing registry keys for dmibody under RASAPI32 and RASMANCS suggest diagnostic or monitoring configuration for the dropped component. No startup folder modifications, run keys, or scheduled task registrations were observed in this telemetry.
+
+5. Uncertainty and Observational Limits
+
+Several aspects remain unresolved. The purpose of the extensive WINSPOOL.DRV printer spooler API calls is unclear; no printer‑related files or network printer connections were recorded. The relationship between the original sample and the dropped dmibody.exe and msptermtangent.exe files is not fully characterized, as inter‑process communication was not captured. No network traffic was observed despite internet‑configuration registry modifications and the Dhcpcsvc call, leaving the sample's network behavior unknown. The command‑line arguments --d7f03c1a and --95f1de16 may serve as configuration parameters or identifiers, but their purpose cannot be determined from this data. The checksum mismatch could indicate post‑build modification, packing, or tampering, but the cause is not confirmed. Additional analysis, including dynamic execution with network capture, static analysis of the dropped components, and memory forensics, would help clarify the sample's full capabilities and intent.

@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 0aeb2e5d3603a0838db290a8961c8e0c67afaa8810d507e6f2bd1b1c9f35a1d8 is an unsigned PE file with no checksum mismatch between the reported value 0x000c506d and the actual computed value 0x000c506d. No suspicious sections were identified and no overlay data was present. The file imports 813 functions across multiple DLLs. The file type and machine type fields are empty in the telemetry. The binary was observed executing from the user's Temp directory and subsequently spawned a second executable in the AppData\Local\cplfsi directory.
+
+2. Behavioral Analysis
+
+The sample executed as "C:\Users\comp\AppData\Local\Temp\0AEB2E5D3603A0838DB2.exe" with the command-line argument "--64630012". It subsequently launched "C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe" with the argument "--7e96ca0a". A file named dmibody.exe was also observed at "C:\Users\comp\AppData\Local\dmibody.exe" though no execution command for it was recorded. The process created three mutexes: "Global\I5C3A8244", "Global\M5C3A8244", and "IESQMMUTEX_0_208". Registry activity was extensive, with hundreds of keys accessed under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE relating to file extension associations, shell handlers, and explorer policies. Additional registry access included internet settings under Wpad, tracing configuration for cplfsi_RASAPI32 and cplfsi_RASMANCS, and profile list enumeration. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network‑related DLLs were loaded. No domains, URIs, or IP addresses were recorded. The process did call dhcpcsvc.dll.DhcpRequestParams and iphlpapi.dll.GetAdaptersAddresses, which interact with DHCP configuration and network adapter enumeration respectively. The process also accessed internet settings registry keys under Wpad and DefaultConnectionSettings. One hypothesis is that the process was gathering network configuration information, though no outbound communication was captured.
+
+4. Persistence and Execution Assessment
+
+The sample placed cplfsi.exe in "C:\Users\comp\AppData\Local\cplfsi\" and referenced it via command-line execution. The creation of tracing registry keys under cplfsi_RASAPI32 and cplfsi_RASMANCS suggests the process configured diagnostic logging for itself. No traditional persistence mechanisms such as Run keys, scheduled tasks, or created services were observed in this telemetry. One hypothesis is that persistence may rely on the cplfsi.exe binary being triggered by an external mechanism not captured during this execution window. Another hypothesis is that the dmibody.exe file placed in AppData\Local may serve a persistence role, though no execution or registration of that file was observed.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network traffic was captured, so it remains unknown whether the sample communicates externally. The purpose of dmibody.exe is unclear as it was only observed as a file path with no associated execution or API activity. The contents of the manifest and config files dropped alongside the executables were not analyzed. No process injection activity was directly observed despite the presence of VirtualAlloc, VirtualProtect, CreateThread, and GetProcAddress calls, which could suggest memory manipulation but whose targets are unknown. The extensive registry enumeration of file extension associations may indicate the process was surveying the host environment, but the telemetry does not reveal what was done with that information. Dynamic analysis with network capture and deeper inspection of the dropped binaries would help clarify these gaps.

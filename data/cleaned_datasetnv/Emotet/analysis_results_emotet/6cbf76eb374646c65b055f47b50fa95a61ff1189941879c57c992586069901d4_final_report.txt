@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 6cbf76eb374646c65b055f47b50fa95a61ff1189941879c57c992586069901d4 is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value (0x00072836) and the actual computed value (0x0006741a). The file contains an overlay of 0x1bc bytes and imports 720 functions across multiple DLLs. No suspicious sections were flagged. The file was observed executing from the user's Temp directory under a name derived from its own hash prefix, and subsequently spawned a second‑stage executable in a newly created directory.
+
+2. Behavioral Analysis
+
+The sample executed as "6CBF76EB374646C65B05.exe" from C:\Users\comp\AppData\Local\Temp\ with the command‑line argument "--4bfe6fd0". It then created the directory C:\Users\comp\AppData\Local\dmibody\ and dropped "dmibody.exe" into it, subsequently launching that executable with the argument "--95f1de16". A third file path, "C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe", appears in the file list though no corresponding command was recorded. The process created three mutexes: "Global\\I5C3A8244", "Global\\M5C3A8244", and "IESQMMUTEX_0_208". Registry activity was extensive, with hundreds of keys queried or modified under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE relating to file extension associations, Explorer policies, shell folder configurations, and Internet Settings including WPAD proxy detection. Two tracing registry keys were set under dmibody_RASAPI32 and dmibody_RASMANCS. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity, domains, URIs, or network‑related DLLs were observed in this telemetry. The sample called iphlpapi.dll.GetAdaptersAddresses and dhcpcsvc.dll.DhcpRequestParams, which retrieve network adapter information and DHCP parameters respectively. It also accessed rasapi32.dll.RasConnectionNotificationW and referenced rasphone.pbk dial‑up connection profile files. The Internet Settings registry keys queried include WPAD‑related values such as WpadDecision, WpadDecisionReason, WpadDecisionTime, WpadNetworkName, WpadLastNetwork, and AutoProxyDetectType. Despite these API calls and registry reads, no actual network connections were recorded.
+
+4. Persistence and Execution Assessment
+
+The sample created a persistent file at C:\Users\comp\AppData\Local\dmibody\dmibody.exe and executed it, suggesting a self‑relocation or secondary component deployment pattern. The Zone.Identifier alternate data stream was also accessed on the dropped file. No registry run keys, services, or scheduled tasks were created in the observed telemetry. One hypothesis is that persistence relies on the dropped dmibody.exe component rather than the initial launcher. Another hypothesis is that the extensive registry manipulation of file association keys and Explorer policies could serve to influence how the system handles certain file types, though no direct persistence mechanism was explicitly confirmed in this execution trace.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. The purpose of the msptermtangent.exe file path is unexplained since no corresponding command was captured. The contents of the overlay data (0x1bc bytes) were not analyzed. No network traffic was recorded despite the presence of network‑information‑gathering API calls, leaving it unclear whether connectivity was attempted and blocked or simply not triggered. The second‑stage dmibody.exe was launched but its internal behavior was not separately profiled. The Zone.Identifier stream access suggests a possible attempt to modify or check the security zone marking on the dropped file, but the specific operation was not detailed. Dynamic analysis of the dropped component, memory forensics, and network capture would help clarify these unresolved behaviors.

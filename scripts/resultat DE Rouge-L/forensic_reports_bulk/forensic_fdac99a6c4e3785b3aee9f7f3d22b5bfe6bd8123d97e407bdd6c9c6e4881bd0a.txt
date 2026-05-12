@@ -1,0 +1,17 @@
+Executive Overview
+The sample analyzed has SHA‑256 hash fdac99a6c4e3785b3aee9f7f3d22b5bfe6bd8123d97e407bdd6c9c6e4881bd0a. The PE file is unsigned, contains a checksum mismatch (header reports 0x00000000, actual checksum 0x0004cb55), and has no suspicious sections. The binary imports 302 API functions from system libraries such as kernel32.dll (GetProcAddress, LoadLibraryW, VirtualAlloc, Sleep, IsDebuggerPresent), advapi32.dll (Crypt* functions, Reg* functions), ole32.dll (CoCreateInstance, CoInitializeEx), and many others. File type and machine type values are empty in the telemetry.
+
+Behavioral Analysis
+The executable performs a series of command‑line operations aimed at disabling Windows Defender. It invokes cmd.exe with the following arguments:
+- /c sc stop WinDefend
+- /c sc delete WinDefend
+- /c powershell Set‑MpPreference -DisableRealtimeMonitoring $true
+These commands are also executed via direct calls to sc.exe and powershell.exe from the system32 and sysnative directories. Additionally, the sample calls Sleep via kernel32.dll, suggesting deliberate timing delays.
+
+Persistence Mechanisms
+No new services are created or started, and the sample does not register itself as a Windows service. It does not modify the registry to achieve persistence beyond the temporary disabling of Defender. No scheduled tasks, autorun entries, or startup shortcuts were observed.
+
+Indicators of Compromise
+- Executable hash: fdac99a6c4e3785b3aee9f7f3d22b5bfe6bd8123d97e407bdd6c9c6e4881bd0a
+- Commands executed: sc stop WinDefend, sc delete WinDefend, Set‑MpPreference -DisableRealtimeMonitoring
+- Files accessed or created include multiple system DLLs (e.g., kernel32.dll, adv

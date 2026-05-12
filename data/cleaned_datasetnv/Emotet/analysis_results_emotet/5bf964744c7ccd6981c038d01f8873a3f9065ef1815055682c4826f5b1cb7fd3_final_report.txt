@@ -1,0 +1,25 @@
+1. Executive Overview
+
+The sample with SHA256 5bf964744c7ccd6981c038d01f8873a3f9065ef1815055682c4826f5b1cb7fd3 is an unsigned PE binary exhibiting a checksum mismatch between the reported value 0x000861de and the actual computed value 0x00083fbf. The file contains 692 imported functions and has an overlay region of 0x1d bytes. No suspicious sections were identified. The file type and machine type fields are empty in the telemetry. The binary was observed executing from the user's Temp directory and subsequently spawned additional processes.
+
+2. Behavioral Analysis
+
+The sample executed as C:\Users\comp\AppData\Local\Temp\5BF964744C7CCD6981C0.exe with the argument --f3921136. It also invoked C:\Windows\splwow64.exe with argument 8192. A second binary, cplfsi.exe, was created at C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe and executed with the argument --7e96ca0a. The original sample and cplfsi.exe both had associated manifest and configuration files in their respective directories. A Zone.Identifier alternate data stream was recorded on cplfsi.exe.
+
+API calls spanned multiple categories. Registry operations included RegCreateKeyExA, RegSetValueExA, RegOpenKeyExA, RegQueryValueExA, RegDeleteKeyA, RegDeleteValueA, RegDeleteTreeA, RegDeleteTreeW, and numerous other registry functions. The process interacted with an extensive set of file‑extension registry keys under HKEY_CLASSES_ROOT, registering perceived types and open‑with program IDs for many file extensions. A custom registry key was created at HKEY_CURRENT_USER\Software\Local AppWizard-Generated Applications\spiro with subkeys for recent file list entries and settings. Additional registry activity touched print‑subsystem keys, security provider keys, international settings, explorer policies, and internet settings including WPAD configuration.
+
+The process called many GDI32.dll functions for drawing operations such as CreateCompatibleDC, CreateFontIndirectA, BitBlt, TextOutA, StartDocA, and many other GDI functions. WINSPOOL.DRV functions were called for printer management operations including OpenPrinterW, ClosePrinter, DocumentPropertiesW, EnumPrintersW, AddPrinterDriverExW, SetPrinterW, StartDocPrinterW, and many other printer‑related functions. Cryptographic APIs from cryptsp.dll included CryptAcquireContextA, CryptCreateHash, CryptEncrypt, CryptImportKey, CryptExportKey, and CryptGenKey. The process called ole32.dll functions CoCreateInstance, CoInitializeEx, and CoUninitialize. Other notable APIs included IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, Sleep, GetForegroundWindow, FindWindowA, VirtualAlloc, LoadLibraryA, GetProcAddress, and CreateFileA.
+
+Four mutexes were observed: Local\WinSpl64To32Mutex_13e0f_0_2000, Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network‑related DLLs were recorded. The process did not start or create any services. The dhcpcsvc.dll.DhcpRequestParams API was called, indicating an attempt to query DHCP parameters. The iphlpapi.dll.GetAdaptersAddresses function was called to retrieve network adapter information. The rasapi32.dll.RasConnectionNotificationW function was registered for remote‑access connection notifications. WPAD‑related registry keys under the Internet Settings hive were accessed.
+
+4. Persistence and Execution Assessment
+
+The sample wrote cplfsi.exe to C:\Users\comp\AppData\Local\cplfsi\ and executed it, representing a file write and execution event in a user‑writable location. No registry run keys, services, or scheduled tasks were created that would survive a reboot. The sample therefore did not establish a clear persistence mechanism within the observed execution window. The absence of started or created services further supports that no service‑based persistence was established.
+
+5. Uncertainty and Observational Limits
+
+Several important aspects remain unknown. The contents of the dropped cplfsi.exe binary were not analyzed, and its internal behavior was not captured separately. No network traffic was recorded, so it is unclear whether the sample attempted and failed to connect or simply did not reach that stage. The extensive GDI and printer API usage suggests document or print‑related functionality, but the specific purpose cannot be confirmed from API names alone. The large number of registry modifications to file‑extension associations could indicate an attempt to register handler associations across many file types, but the intent behind this is not confirmed by the telemetry. The checksum mismatch and unsigned status raise questions about whether the binary was modified after compilation or packed, but no unpacking or dumping was observed. Further static analysis of both binaries, extended dynamic analysis to capture later stages, and network monitoring would help clarify these gaps.

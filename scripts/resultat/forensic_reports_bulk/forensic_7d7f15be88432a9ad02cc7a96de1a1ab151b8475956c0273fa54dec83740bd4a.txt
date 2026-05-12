@@ -1,0 +1,22 @@
+Executive Overview
+The sample has SHA256 7d7f15be88432a9ad02cc7a96de1a1ab151b8475956c0273fa54dec83740bd4a. It is digitally signed; the reported checksum 0x00022167 matches the computed value. The PE header shows 733 imported functions and no suspicious sections. An overlay of 0x00001840 bytes is present at the end of the file. File type and machine type fields are empty. Execution began from the temporary file C:\Users\comp\AppData\Local\Temp\7D7F15BE88432A9AD02C.exe and later placed components in C:\Users\comp\AppData\Local\scrnadjust.
+
+Behavioral Analysis
+The initial executable was launched with the argument --e6580a2c. It then wrote and launched C:\Users\comp\AppData\Local\scrnadjust\scrnadjust.exe with argument --232c618a and also dropped vscmouse.exe in the same directory. Observed API calls include:
+
+- Evasion: CheckRemoteDebuggerPresent, IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, GetSystemTime, Sleep, FindWindowW, GetForegroundWindow.
+- Injection: CreateThread, MapViewOfFile, VirtualAlloc, VirtualAllocEx, VirtualProtect.
+- Discovery: GetSystemInfo, GetVersionExA, GetVersionExW.
+- Execution: CreateProcessW, GetProcAddress, LoadLibraryA, LoadLibraryExW, LoadLibraryW, CoCreateInstance, ShellExecuteW.
+- Persistence: RegCreateKeyExW, RegSetValueExW.
+
+Three global mutexes were created: Global\I5C3A8244, Global\M5C3A8244, IESQMMUTEX_0_208. No services were started or created.
+
+System and Network Interaction
+No network activity was recorded. File system activity created scrnadjust.exe, vscmouse.exe, and accessed C:\Users\comp\AppData\Roaming\Microsoft\Windows\Themes\slideshow.ini. System DLLs accessed include shell32.dll (SysWOW64) and propsys.dll (both SysWOW64 and sysnative). Registry activity is extensive, covering Windows Shell configuration, file‑extension associations for many types, Internet Settings WPAD proxy entries, desktop‑slideshow personalization keys, and tracing configuration under HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\scrnadjust_RASAPI32 and \scrnadjust_RASMANCS.
+
+Persistence and Execution Assessment
+Persistence‑related calls to RegCreateKeyExW and RegSetValueExW modify registry keys, notably the tracing entries, but no classic autostart keys (Run/RunOnce) were observed. Deploying the secondary payload to the scrnadjust directory provides a more stable location than the initial temporary launch. Command‑line arguments appear to control the binary’s operational mode.
+
+Uncertainty and Observational Limits
+The overlay data was not examined, so its purpose remains unknown. Exact values written by RegSetValueExW were not captured, limiting insight into configuration changes. The role of vscmouse.exe cannot be confirmed from the observed API calls. Extensive file‑extension enumeration may indicate preparation for handler registration, but no definitive registration was seen. Further analysis should capture registry value data, perform memory forensics to locate injected code, monitor for delayed network activity, and analyze the overlay for embedded payloads.

@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 503a5733e8d1aefe683119f502b2a71ba2b4ee8ea3ea4f5f2ce894be2f28ed46 is an unsigned PE file exhibiting a checksum mismatch. The reported checksum is 0x00000000 while the actual computed checksum is 0x0006916b, indicating possible post‑compilation modification or deliberate header alteration. The file has an overlay of 0x0000010e bytes and imports 701 functions across multiple DLLs. No suspicious sections were identified. Execution was observed from the user's Temp directory, after which additional processes were spawned.
+
+2. Behavioral Analysis
+
+The sample executed as “503A5733E8D1AEFE6831.exe” from C:\Users\comp\AppData\Local\Temp\ with the argument “--4b2550a4”. It also invoked C:\Windows\splwow64.exe with argument 8192. A second executable, “cplfsi.exe”, was created at C:\Users\comp\AppData\Local\cplfsi\ and executed with the argument “--7e96ca0a”. A reference to dmibody.exe was observed in the telemetry. The process created four mutexes: Local\WinSpl64To32Mutex_13e0f_0_2000, Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208. API calls spanned ADVAPI32.dll (registry operations), KERNEL32.dll (file, memory, process, and thread management), GDI32.dll (graphics rendering), USER32.dll (window handling), WINSPOOL.DRV (printer spooler), cryptsp.dll (cryptographic functions), ole32.dll (COM initialization), dhcpcsvc.dll (DHCP parameter requests), dui70.dll (DirectUI element creation), duser.dll (message flushing), xmllite.dll (XML reader creation), and iphlpapi.dll (adapter enumeration via GetAdaptersAddresses). Registry interactions covered HKEY_CLASSES_ROOT file‑association keys for hundreds of extensions, HKEY_CURRENT_USER shell and explorer settings, HKEY_LOCAL_MACHINE print subsystem configuration, security provider settings, and internet connection settings including WPAD.
+
+3. System and Network Interaction
+
+No network activity was captured in this telemetry, and no network‑related DLLs were loaded. The process interacted with system DLLs such as dui70.dll, duser.dll, xmllite.dll, and iphlpapi.dll. The DHCP client service API DhcpRequestParams from dhcpcsvc.dll was called. One hypothesis is that adapter enumeration and DHCP queries could be preparatory steps for future network communication, though no connections were recorded. Extensive registry manipulation of file‑association keys suggests the process may be altering how the system handles many file types.
+
+4. Persistence and Execution Assessment
+
+No services were started or created. Persistence‑related API calls included RegCreateKeyExA and RegSetValueExA from ADVAPI32.dll. The process registered an application path at HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\503A5733E8D1AEFE6831.exe and the corresponding HKEY_CURRENT_USER key. Creation and execution of cplfsi.exe in the user‑writable AppData\Local\cplfsi\ directory, together with the broad file‑association registry changes, suggest a possible file‑association hijacking persistence mechanism. No explicit auto‑start keys (Run/RunOnce) were observed, nor were services created, indicating persistence may rely on the modified associations rather than traditional autostart locations.
+
+5. Uncertainty and Observational Limits
+
+Key gaps remain: no network connections, DNS queries, or HTTP requests were captured; the contents of written or modified files are unavailable, leaving the purpose of cplfsi.exe and dmibody.exe unconfirmed; specific registry values set were not recorded, limiting impact assessment. Although VirtualAlloc and VirtualProtect were called, no process‑injection targets were documented. Further dynamic analysis with full network capture, memory forensics, and reverse engineering of both the original sample and the dropped cplfsi.exe is required to resolve these ambiguities and fully determine the execution chain and intent.

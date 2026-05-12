@@ -1,0 +1,32 @@
+**AUDIT FINDINGS**
+- [ERROR] “over 60 functions” — Executive Overview — Approximation used for comctl32.dll function count; exact count is 60.
+- [ERROR] “exceeded 40 functions” — Behavioral Analysis — Approximation used for uxtheme.dll function count; exact count is 47.
+- [ERROR] “exceeded 50 functions” — Behavioral Analysis — Approximation used for gdi32.dll function count; exact count is 65.
+
+**CORRECTIONS APPLIED**
+- Replaced all approximate phrases with exact integer counts taken from the ground‑truth `dll_exact_counts`.
+- Adjusted wording to reflect precise numbers for comctl32.dll, uxtheme.dll, and gdi32.dll calls.
+- Ensured no other numeric approximations remain.
+
+**CORRECTED REPORT**
+
+1. Executive Overview  
+The sample with SHA256 17a75d9975a78cb28385deeb0d6dc5c2fd78b92145ee25e3f09d4c332be7bb00 is an unsigned PE file with a checksum mismatch (reported 0x0009a375, actual 0x001ba8b6). It imports 618 APIs and has a 0x0012114e overlay. Suspicious sections are CODE, DATA, BSS, and .tls. Execution was observed from the user’s Temp folder as Wexest.exe, which spawned regsvr32.exe and notepad.exe.
+
+2. Behavioral Analysis  
+The process created mutex 14E11E0BF783BCDB0BD10C30 and started the VaultSvc service. API calls span several categories: discovery (e.g., GetUserNameW, GetSystemInfo, GetVersionExA); execution (CreateProcessA/W, GetProcAddress, LoadLibraryA, CoCreateInstance, ShellExecuteA); injection (CreateThread, ReadProcessMemory, WriteProcessMemory, VirtualAlloc, VirtualAllocEx, SetThreadContext); persistence (RegSetValueExA); evasion (GetTickCount, Sleep, FindWindowA, GetForegroundWindow).  
+
+- comctl32.dll: 60 distinct functions were invoked, covering scrollbar management, image‑list handling, and common‑control initialization.  
+- uxtheme.dll: 47 distinct functions were invoked, handling theme data, drawing, and attribute queries.  
+- gdi32.dll: 65 distinct functions were invoked for bitmap manipulation, device contexts, fonts, and drawing operations.  
+
+Cryptographic calls include CryptAcquireContextW, CryptCreateHash, CryptHashData, CryptImportKey, CryptDecrypt, and CryptDestroyHash from cryptsp.dll. SAM and network API calls (samlib.dll, netapi32.dll) perform user and group queries. Vaultcli.dll functions accessed the Windows Credential Vault. Registry activity is extensive, with many reads of ShellFolder attributes under Wow6432Node and a write to HKCU\Software\Microsoft\Windows\CurrentVersion\Run\DSAIMN. Browser credential stores (Login Data, Web Data) for Chrome, Vivaldi, Opera, Yandex, CocCoc, Epic Privacy Browser, and others were accessed, as were FTP client configurations and email client data. Files created or referenced include several under the user’s AppData and Contacts directories (e.g., DSAIMN folder, DSAIMNNRD.exe, DSAIMNPSS.bat, DSAIMNASS.vbs, BF783B\BCDB0B.exe).
+
+3. System and Network Interaction  
+No network connections were recorded; both the network and network_dlls arrays are empty. Registry reads under HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings and a custom key HKCU\http://yuxinproteins.com/ifeanyi/fre.php\BF783B were observed, but no outbound traffic was captured.
+
+4. Persistence and Execution Assessment  
+Persistence is achieved via the Run key HKCU\Software\Microsoft\Windows\CurrentVersion\Run\DSAIMN and by dropping executables (DSAIMNNRD.exe, BCDB0B.exe) and scripts (DSAIMNPSS.bat, DSAIMNASS.vbs) in user directories. The mutex likely prevents concurrent instances.
+
+5. Uncertainty and Observational Limits  
+Network activity was not observed, leaving the use of the URL yuxinproteins.com uncertain. The contents of the dropped files were not captured, so their exact behavior remains unknown. Detailed data extracted from browser credential stores and FTP configurations was not logged, limiting assessment of exfiltration scope. Further dynamic analysis, network capture, and memory forensics are recommended to fully characterize the sample’s capabilities.

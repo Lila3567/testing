@@ -1,0 +1,5 @@
+1. Execution Overview  
+The examined file (SHA‑256 8e0ef3142b6ec3e872a9c3f59a22cfc220ac1c6256dbbf9b9ba81ea141aad109) is an unsigned Windows PE. The reported checksum (0x00030455) does not match the actual checksum (0x0006fdbd). The binary imports 453 Windows API functions, including process‑manipulation calls (VirtualAlloc, VirtualProtect, GetProcAddress), COM activation (CoCreateInstance), PowerShell execution, and a large set of MSVBVM60 helper functions indicative of a Visual Basic runtime component. Anti‑debugging checks such as IsDebuggerPresent are also present.
+
+2. Persistence and Privilege Actions  
+The sample attempts to disable Windows Defender by executing “sc stop WinDefend”, “sc delete WinDefend”, and PowerShell “Set‑MpPreference -DisableRealtimeMonitoring $true” using several command variants.

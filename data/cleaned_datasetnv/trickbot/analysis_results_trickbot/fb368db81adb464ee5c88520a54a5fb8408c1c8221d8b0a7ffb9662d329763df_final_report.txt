@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 fb368db81adb464ee5c88520a54a5fb8408c1c8221d8b0a7ffb9662d329763df is an unsigned PE file. The reported and actual checksums both equal 0x000c54e4, indicating no checksum mismatch. No suspicious sections were identified and no overlay data was present. The file imports 832 functions. The file type and machine type fields are empty in the telemetry. The binary was observed executing from the user's Temp directory under a name derived from its SHA256 hash, and it subsequently launched a second executable from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample executed with the command‑line argument "--35004d7d" from C:\Users\comp\AppData\Local\Temp\FB368DB81ADB464EE5C8.exe. It also launched C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe and C:\Users\comp\AppData\Local\dmibody\dmibody.exe. The process created directories at C:\Users\comp\AppData\Local\cplfsi and C:\Users\comp\AppData\Local\dmibody. Files observed include manifest and config files alongside the initial executable in Temp, a Zone.Identifier stream on cplfsi.exe, and a slideshow.ini file under the user's Roaming themes directory. Two mutexes were created: Global\I5C3A8244 and Global\M5C3A8244. No services were started or created. Registry activity was extensive, with hundreds of keys accessed under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\Classes related to file‑extension associations for a wide range of media, document, archive, and code file types. Additional registry access included Explorer policies, shell settings, language packs, font links, and desktop slideshow configuration under HKEY_CURRENT_USER\Control Panel\Personalization\Desktop Slideshow.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network‑related DLLs were loaded. No domains, URIs, or IP addresses were recorded. The sample called QueryPerformanceCounter, GetTickCount, IsDebuggerPresent, Sleep, FindWindowA, and GetForegroundWindow from KERNEL32.dll and USER32.dll. One hypothesis is that these functions relate to timing or environment checks, though the telemetry does not explicitly state their purpose. The sample also called DwmIsCompositionEnabled from dwmapi.dll and CreateXmlReader from xmllite.dll.
+
+4. Persistence and Execution Assessment
+
+The sample created a directory at C:\Users\comp\AppData\Local\cplfsi and placed cplfsi.exe within it, then launched that executable. It also created C:\Users\comp\AppData\Local\dmibody\dmibody.exe. No services were created or started. No registry run keys were observed in the telemetry. One hypothesis is that persistence may be achieved through the secondary executables rather than through traditional autostart registry locations, though no autostart registry entries were recorded. The absence of observed persistence registry keys may also indicate that the sample did not complete its full execution chain within the sandbox timeframe.
+
+5. Uncertainty and Observational Limits
+
+The file type and machine type fields are empty, limiting classification. No network telemetry was captured, so any outbound communication remains unknown. The purpose of the extensive registry enumeration of file‑extension associations is unclear from the telemetry alone. The command‑line argument "--35004d7d" has no documented explanation in the JSON. The roles of the secondary executables cplfsi.exe and dmibody.exe were not further characterized. No code injection activity was directly observed despite the presence of VirtualAlloc, VirtualProtect, CreateThread, and GetProcAddress calls, which could serve various purposes. Additional dynamic analysis with longer execution time, network capture, and deeper inspection of the secondary binaries would help clarify these gaps.

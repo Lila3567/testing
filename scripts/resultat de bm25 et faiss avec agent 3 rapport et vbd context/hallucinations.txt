@@ -1,0 +1,157 @@
+
+######################################################################
+[SUMMARY 2026-05-11 10:23:30] 7b8d287774ffee6a082ee51134f5920bdfe1ba4cc74e0fe639413e3afb90801f loops=3 H=0 O=1 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 11:03:42] 7d711c3d348757c648a01f25ad83e4d3584d4c9f897e5c3abe183405ce91dfbc loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 11:26:43] Sample=7d7f15be88432a9ad02cc7a96de1a1ab151b8475956c0273fa54dec83740bd4a Loop=1 H=0 O=1 cumH=0 cumO=1
+(no details)
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 11:30:43] 7d7f15be88432a9ad02cc7a96de1a1ab151b8475956c0273fa54dec83740bd4a loops=3 H=0 O=2 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 12:04:04] Sample=7dfe2cfbb6cb9721e2069d133f9f63c465c48f2cc3bf225d72225fbe60a658c4 Loop=3 H=2 O=1 cumH=2 cumO=1
+(no details)
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 12:08:27] 7dfe2cfbb6cb9721e2069d133f9f63c465c48f2cc3bf225d72225fbe60a658c4 loops=4 H=2 O=1 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 12:49:26] 7fd36d7acdc7c59e49397ff84dbcf733c19ca54108988d7ee31fb5b6a8415efd loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 13:32:52] Sample=8a56ee7933f5a67052e564d85c1aaa292743d5d54a08002632722332d4849082 Loop=1 H=2 O=1 cumH=2 cumO=1
+"The binary created the directory C:\Users\comp\Local\vscmouse\ and placed vscmouse.exe within it" — The JSON lists the directory as **C:\Users\comp\AppData\Local\vscmouse\\**. The path in the report is incorrect. Correction: the directory created is C:\Users\comp\AppData\Local\vscmouse\.
+"The binary loaded several system DLLs including shell32.dll, propsys.dll, and PhotoMetadataHandler.dll from both SysWOW64 and sysnative paths" — The JSON records the presence of those DLL files but does not contain explicit DLL‑load events. Correction: the telemetry shows the files exist on disk; loading activity is not directly captured.
+======================================================================
+
+======================================================================
+[2026-05-11 13:34:10] Sample=8a56ee7933f5a67052e564d85c1aaa292743d5d54a08002632722332d4849082 Loop=2 H=0 O=2 cumH=2 cumO=3
+(no details)
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 13:35:52] 8a56ee7933f5a67052e564d85c1aaa292743d5d54a08002632722332d4849082 loops=3 H=2 O=3 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 14:01:06] Sample=8c48dbb686e7a215465d833620af4ae327d3bbfe454e92d81609208c206500b8 Loop=2 H=1 O=1 cumH=1 cumO=1
+"The sample … uses CreateThread, VirtualAlloc, VirtualProtect (memory allocation and protection, **no cross‑process injection observed**)." — The JSON only tags these APIs as INJECTION; it does not indicate whether injection is cross‑process. The claim “no cross‑process injection observed” is not supported. — Removed that inference.
+======================================================================
+
+======================================================================
+[2026-05-11 14:03:41] Sample=8c48dbb686e7a215465d833620af4ae327d3bbfe454e92d81609208c206500b8 Loop=3 H=1 O=2 cumH=2 cumO=3
+"The sample invokes networking‑related APIs (RasConnectionNotificationW from rasapi32.dll, functions from dhcpcsvc.dll and iphlpapi.dll)" — RasConnectionNotificationW is not present in the reported API call list; the only networking‑related APIs are Dhcpcsvc.dll.DhcpRequestParams and iphlpapi.dll.GetAdaptersAddresses. — Removed the reference to RasConnectionNotificationW and clarified the actual observed networking‑related APIs.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 14:05:28] 8c48dbb686e7a215465d833620af4ae327d3bbfe454e92d81609208c206500b8 loops=4 H=2 O=3 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 14:55:13] 8e0ef3142b6ec3e872a9c3f59a22cfc220ac1c6256dbbf9b9ba81ea141aad109 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 15:21:44] Sample=8f9eae9e0ca7934c3ad143be1f8479e2fe229d274de3f9fdfe1e270c70f550b7 Loop=1 H=1 O=2 cumH=1 cumO=2
+"The original sample was deleted after execution via DeleteFileA." — The JSON shows that the API DeleteFileA was imported, but it does not confirm that the sample actually invoked DeleteFileA to delete itself. The statement infers an action not directly evidenced. — Remove or qualify the claim.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 15:25:16] 8f9eae9e0ca7934c3ad143be1f8479e2fe229d274de3f9fdfe1e270c70f550b7 loops=3 H=1 O=2 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 16:00:44] Sample=8fa4d0396f125bb528751ae2403af01283749798234754efe7105018f2d8e149 Loop=1 H=1 O=0 cumH=1 cumO=0
+"The import table is notably large with 678 imports, spanning ... and kernelbase." — kernelbase does not appear in the import list; it is not present in the JSON. — Removed kernelbase from the import list description.
+======================================================================
+
+======================================================================
+[2026-05-11 16:05:25] Sample=8fa4d0396f125bb528751ae2403af01283749798234754efe7105018f2d8e149 Loop=3 H=1 O=0 cumH=2 cumO=0
+"The binary imports dhcpcsvc.dll.DhcpRequestParams, iphlpapi.dll.GetAdaptersAddresses and rasapi32.dll.RasConnectionNotificationW, no outbound connections were observed." — The import list in the JSON does not contain rasapi32.dll.RasConnectionNotificationW. — Remove the reference to RasConnectionNotificationW.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 16:07:24] 8fa4d0396f125bb528751ae2403af01283749798234754efe7105018f2d8e149 loops=4 H=2 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 16:35:56] 99cdfabac1b5382f6621ec80e54af2f96946d08f7b547914b03017c42923970e loops=3 H=0 O=5 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 16:47:45] Sample=99e769505cd72d00ee9a85204dbba338a68ac0eb3d8d942705aabda58c5090d9 Loop=2 H=1 O=0 cumH=1 cumO=1
+"The sample interacts with vaultcli.dll functions (VaultOpenVault, VaultEnumerateVaults, VaultEnumerateItems, VaultGetItem) to obtain Windows Credential Manager entries." — The JSON does not list any vaultcli.dll API calls; this behavior is not evidenced in the provided data. — Remove this statement or replace with only confirmed actions.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 16:48:37] 99e769505cd72d00ee9a85204dbba338a68ac0eb3d8d942705aabda58c5090d9 loops=3 H=1 O=3 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 17:48:45] 9b318375106f18aa264338b083575da3af58679f1369e4cfcb4650bb7200e8b7 loops=3 H=0 O=4 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 18:14:02] 9e72635fe12cd2395e232f3a935cf30d8acda14693ce67f6a5f570837c717943 loops=3 H=0 O=1 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 18:58:05] Sample=9f07b0787dd72121109ffb5d45ce2fe2641ac41bdddd5610de334c1b161d9ad8 Loop=2 H=15 O=12 cumH=15 cumO=12
+(no details)
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 19:02:36] 9f07b0787dd72121109ffb5d45ce2fe2641ac41bdddd5610de334c1b161d9ad8 loops=3 H=15 O=12 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 19:19:46] Sample=9f90e113ea249ec4121f03af505acb32459abf04dadbb812d264342c8e2339e5 Loop=1 H=1 O=3 cumH=1 cumO=3
+"The API tags of note include INJECTION-labeled calls to CreateThread and VirtualAlloc, EXECUTION-labeled calls to GetProcAddress and LoadLibraryA, DISCOCTION-labeled calls to GetSystemInfo and GetVersionExA, and EVASION-labeled calls to GetTickCount, Sleep, FindWindowA, and GetForegroundWindow." — The JSON labels the call as DISCOVERY, not DISCOCTION. Correction: replace “DISCOCTION” with “DISCOVERY”.
+======================================================================
+
+======================================================================
+[2026-05-11 19:21:56] Sample=9f90e113ea249ec4121f03af505acb32459abf04dadbb812d264342c8e2339e5 Loop=2 H=1 O=1 cumH=2 cumO=4
+"The sample ... indicating preparation for later exfiltration." — The JSON contains no evidence of exfiltration behavior; only file accesses are logged. — Remove or rephrase to reflect only observed file accesses.
+======================================================================
+
+======================================================================
+[2026-05-11 19:24:07] Sample=9f90e113ea249ec4121f03af505acb32459abf04dadbb812d264342c8e2339e5 Loop=3 H=2 O=0 cumH=4 cumO=4
+"The sample started via the command listed in the telemetry." — The JSON only records the command that was executed; it does not confirm that the sample **started** via that command. — Remove the implication of start, state that the command was observed in the telemetry.  
+"The Registry activity covered a broad set of keys related to browsers (Chrome, Firefox, Safari, SeaMonkey, Vivaldi, Yandex, etc.)" — The JSON contains registry keys for many browsers but does not include any Chrome‑specific keys. — Limit the statement to the keys actually present (e.g., Mozilla, Safari, SeaMonkey, Vivaldi, Yandex).
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 19:25:53] 9f90e113ea249ec4121f03af505acb32459abf04dadbb812d264342c8e2339e5 loops=4 H=4 O=4 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 20:17:27] 9ff95ba2acc96e3a978964d4827925ab6e024af2db0f2917bc61db52c829d9f4 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+======================================================================
+[2026-05-11 20:45:06] Sample=a01af2eb7882c2d4d80488710100da542d70f0a1f41973ce5bbf66169848c686 Loop=2 H=2 O=2 cumH=2 cumO=2
+"The sample accesses a wide range of credential stores: browser databases (Login Data and Web Data) for Chrome, Chromium, Edge, Firefox, Opera, Vivaldi, Yandex, CocCoc, Torch, Epic Privacy Browser, Comodo Dragon, Nichrome, RockMelt, Spark, Titan Browser, Mustang Browser, 360Browser, Citrio, Orbitum, Iridium, Sleipnir, QupZilla and others." — Edge and Firefox are not present in the file list; they are not accessed according to the JSON. — Remove Edge and Firefox from the enumeration.
+======================================================================
+
+######################################################################
+[SUMMARY 2026-05-11 20:47:15] a01af2eb7882c2d4d80488710100da542d70f0a1f41973ce5bbf66169848c686 loops=3 H=2 O=2 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 21:26:35] a03c77b0defa18639f2de1505bdc9fed4775c2a9c00fdd296003e22b49e016b5 loops=3 H=0 O=0 valid=YES
+######################################################################
+
+######################################################################
+[SUMMARY 2026-05-11 22:14:31] a1f9c55541e7b17c340f33e07a1bbb21766390fdb1cbc829df57032ef4dc055f loops=3 H=0 O=0 valid=YES
+######################################################################

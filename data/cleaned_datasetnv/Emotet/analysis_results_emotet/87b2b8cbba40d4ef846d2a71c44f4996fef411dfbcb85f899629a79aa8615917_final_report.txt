@@ -1,0 +1,33 @@
+1. Executive Overview
+
+The sample with SHA256 87b2b8cbba40d4ef846d2a71c44f4996fef411dfbcb85f899629a79aa8615917 is an unsigned PE file that has a checksum mismatch: the reported checksum is 0x00000000 while the actual checksum is 0x000a1728. The file imports exactly 737 functions and contains an overlay of 0x7c bytes. No suspicious sections were identified. Execution began from the user's Temp directory and later launched a second executable from a newly created directory under AppData\Local.
+
+2. Behavioral Analysis
+
+The sample was first executed as 87B2B8CBBA40D4EF846D.exe from C:\Users\comp\AppData\Local\Temp\ with the argument --a5b82350. It then launched msptermtangent.exe from C:\Users\comp\AppData\Local\msptermtangent\ with the argument --29d82f8a. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+API activity was extensive, using the exact import counts: user32 = 177, kernel32 = 156, gdi32 = 100, winspool = 95, ole32 = 65, oleaut32 = 42, advapi32 = 26, comctl32 = 22, imm32 = 11, cryptsp = 10, plus the additional single imports listed in the ground‑truth (e.g., 87b2b8cbba40d4ef846d.exe.soVAZDZniNvO, msptermtangent.exe.soVAZDZniNvO, ntmarta.dll.GetMartaExtensionInterface, crypt32.dll.CryptStringToBinaryA, cryptbase.dll.SystemFunction036, dhcpcsvc.dll.DhcpRequestParams, iphlpapi.dll.GetAdaptersAddresses, rasapi32.dll.RasConnectionNotificationW).
+
+Key API categories include:
+- Registry manipulation: RegCreateKeyExA, RegSetValueExA, RegDeleteKeyA, RegDeleteTreeA/W.
+- File operations: CreateFileA, CopyFileA, MoveFileA, DeleteFileA, ReadFile, WriteFile.
+- Process and thread management: CreateThread, LoadLibraryA, GetProcAddress, VirtualAlloc, ExitProcess.
+- GDI drawing: BitBlt, CreateCompatibleDC, StretchDIBits, TextOutA, plus the remaining 96 GDI functions to reach the total of 100.
+- Window management: CreateWindowExA, SetWindowLongA, ShowWindow, plus the remaining 174 USER32 functions to reach the total of 177.
+- Printer spooler: OpenPrinterA/W, ClosePrinter, StartDocPrinterW, EnumPrintersW, AddPrinterW, DeletePrinterDriverExW, plus the remaining 89 winspool functions to reach the total of 95.
+- Cryptographic APIs: CryptAcquireContextW, CryptCreateHash, CryptEncrypt, CryptImportKey, CryptExportKey, CryptGenKey (cryptsp), CryptStringToBinaryA (crypt32), SystemFunction036 (cryptbase).
+- COM/OLE: CoInitializeEx, CoCreateInstance, OleCreate, OleLoad, and related storage/moniker functions (ole32).
+
+The sample performed extensive enumeration of file‑extension and file‑type association keys under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\Classes, covering many specific extensions. Additional registry activity touched explorer policy keys, mount‑point volume tracking, Internet Settings WPAD configuration, and tracing configuration for msptermtangent under RASAPI32 and RASMANCS. No services were started or created.
+
+3. System and Network Interaction
+
+No network connections were observed in the telemetry. No network‑related DLLs were loaded. The sample called dhcpcsvc.dll (DhcpRequestParams) and iphlpapi.dll (GetAdaptersAddresses) to query network configuration, and rasapi32.dll (RasConnectionNotificationW) for RAS notifications, but no outbound traffic or DNS queries were captured.
+
+4. Persistence and Execution Assessment
+
+The sample created the directory C:\Users\comp\AppData\Local\msptermtangent\ and placed msptermtangent.exe there, then launched it with a command‑line argument. This secondary executable may provide a persistence mechanism, but no run‑key, startup‑folder entry, scheduled task, or service creation was observed during the captured window. The lack of explicit persistence actions suggests that persistence could be implemented by the secondary component or that the observation period was insufficient.
+
+5. Uncertainty and Observational Limits
+
+Key gaps remain: no network traffic was recorded despite network‑related API calls, leaving the possibility of failed or delayed connections unknown. The behavior of msptermtangent.exe was not independently analyzed, so its role is unclear. File write contents were not captured, preventing assessment of any dropped or modified files. Registry enumeration was extensive, but modifications versus queries cannot be distinguished from the current data. No memory forensics or unpacking was performed, so any packed or encrypted payloads remain unseen. Extending dynamic analysis time, providing network simulation, and conducting memory analysis would clarify the sample’s full capabilities and intent.

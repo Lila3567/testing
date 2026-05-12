@@ -1,0 +1,19 @@
+1. Executive Overview
+
+The sample with SHA256 cd6c7c7bf3cc4300d1c9bfed1d771df9ee649406bf14b72758e7832dffcb2b2f is an unsigned PE file exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x0006eca9. The file contains 613 imports and has an overlay region of 0x8b bytes. No suspicious sections were identified. The file was observed executing from the user's Temp directory and subsequently launching additional executables from AppData subdirectories.
+
+2. Behavioral Analysis
+
+The sample executed as "CD6C7C7BF3CC4300D1C9.exe" from C:\Users\comp\AppData\Local\Temp\ with the command-line argument "--e8bd8e2a". It subsequently launched "dmibody.exe" from C:\Users\comp\AppData\Local\dmibody\ with the argument "--95f1de16". A third file, "msptermtangent.exe", was observed at C:\Users\comp\AppData\Local\msptermtangent\. The process created three mutexes: "Global\\I5C3A8244", "Global\\M5C3A8244", and "IESQMMUTEX_0_208". Extensive registry interaction was observed, with hundreds of keys queried or modified under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE related to file extension associations, shell extensions, and explorer policies. Notable registry paths include keys under HKEY_CURRENT_USER\Software\Local AppWizard-Generated Applications\MFCBind and numerous SystemFileAssociations keys spanning hundreds of file extensions. The process also accessed keys under HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\dmibody_RASAPI32 and dmibody_RASMANCS related to tracing configuration. No services were started or created.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network-related DLLs were loaded. The process called iphlpapi.dll.GetAdaptersAddresses and dhcpcsvc.dll.DhcpRequestParams, which retrieve network adapter information and DHCP parameters respectively. The rasapi32.dll.RasConnectionNotificationW function was called, which registers for RAS connection notifications. Internet settings registry keys were accessed under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings, including WPAD proxy detection values and connection settings. Despite these API calls and registry reads, no actual network connections, DNS queries, or HTTP requests were recorded.
+
+4. Persistence and Execution Assessment
+
+No services were created or started. No registry run keys were explicitly modified in the observed telemetry. The sample placed executables in C:\Users\comp\AppData\Local\dmibody\ and C:\Users\comp\AppData\Local\msptermtangent\, which are locations commonly used for persistent storage. One hypothesis is that persistence may be achieved through mechanisms not captured in this execution window, such as scheduled tasks or additional registry modifications that were not observed. Another hypothesis is that the sample may rely on the original Temp-located executable being re-executed by an external process. The absence of explicit persistence artifacts in this telemetry does not rule out persistence but means it was not directly observed.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network connections were recorded despite the presence of network-information APIs, making it unclear whether the sample attempted and failed to connect or whether network activity was simply not triggered during the observation window. The contents and behavior of the secondary executables dmibody.exe and msptermtangent.exe were not captured. No file write operations were explicitly recorded, so it is unknown what changes the sample made to the dropped files. The purpose of the extensive registry enumeration across hundreds of file extension keys remains ambiguous without additional context. Dynamic analysis with longer execution time, network simulation, and deeper instrumentation of the child processes would help clarify the sample's full capabilities and intent.

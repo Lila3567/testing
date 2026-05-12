@@ -1,0 +1,14 @@
+Executive Overview
+The sample’s SHA‑256 is bf72c0eed00fc773f5978ebc1b28636436c1477962bf5feecbd13a6697256e70. The PE file is unsigned. The PE header reports a checksum of 0x0008da6c while the calculated checksum is 0x0008da9c, indicating a mismatch. An overlay of 0x30 bytes is present. No suspicious sections were identified. The import table lists 667 API entries covering system, COM, cryptography, printer, UI, and networking functionality.
+
+Behavioral Summary
+The executable was launched from C:\Users\comp\AppData\Local\Temp\BF72C0EED00FC773F597.exe with the argument “--91358dc1”. It subsequently started C:\Users\comp\AppData\Local\cplfsi\cplfsi.exe with the argument “--7e96ca0a”. Three global mutexes were created: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208. No new services were created or started. Files observed during the run include the two executables above, their manifest files (*.2.Manifest, *.3.Manifest), configuration files (*.Config), the temporary executable itself, and various system files such as C:\Windows\Fonts\staticcache.dat and many winspool driver files listed in the JSON.
+
+Evasion Techniques
+The sample calls several anti‑analysis APIs tagged EVASION: IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, Sleep, and GetForegroundWindow. Memory is allocated via VirtualAlloc (INJECTION tag). System version information is obtained with GetVersionExA. These calls suggest attempts to detect debugging, sandboxing, and to manage timing.
+
+Execution and Persistence
+Key execution‑related imports include GetProcAddress, LoadLibraryA, CoCreateInstance, CoInitializeEx, and CoUninitialize, confirming COM usage. Persistence‑related imports RegCreateKeyExA and RegSetValueExA appear, though the exact registry paths are not resolved in the telemetry. The sample accesses numerous registry keys, notably tracing configuration keys under HKLM\SOFTWARE\Wow6432Node\Microsoft\Tracing\cplfsi_RASAPI32 and HKLM\SOFTWARE\Wow6432Node\Microsoft\Tracing\cplfsi_RASMANCS, as well as a large set of explorer, policy, and file‑association keys listed in the JSON. No services were created or started.
+
+Additional Capabilities and Recommendations
+Cryptographic functions from cryptsp.dll (CryptAcquireContextA/W, CryptCreateHash, CryptEncrypt, etc.) are imported, indicating possible encryption or hashing. Extensive printer‑related APIs from winspool.drv are present, as are DirectUI functions from dui70.dll and networking libraries dhcpcsvc.dll and iphlpapi.dll. No network connections were observed, but network‑related libraries are loaded. Recommendations: capture a full registry dump to see the exact keys written, perform memory forensics on the running processes, monitor for delayed command‑and‑control traffic, and analyze the cryptographic calls to determine data protection or exfiltration mechanisms.

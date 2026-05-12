@@ -1,0 +1,15 @@
+1. Executive Overview
+The sample has SHA‑256 hash 8f9eae9e0ca7934c3ad143be1f8479e2fe229d274de3f9fdfe1e270c70f550b7. Its import table lists 743 functions, showing extensive library use. The PE is unsigned; both the reported and actual checksum values are 0x00095377, indicating no post‑compilation alteration. The telemetry fields for file type and machine type are empty strings.
+
+2. Behavioral Analysis
+The executable was launched from C:\Users\comp\AppData\Local\Temp\8F9EAE9E0CA7934C3AD1.exe with the argument “--e54d142d”. It subsequently started C:\Users\comp\AppData\Local\dmibody\dmibody.exe with the argument “--95f1de16”. For each binary, manifest files (*.2.Manifest, *.3.Manifest) and configuration files (*.Config) were created, along with corresponding *.Local directories.  
+Evasion‑related calls observed include IsDebuggerPresent, GetTickCount, QueryPerformanceCounter, Sleep and GetForegroundWindow. Injection‑related calls include CreateThread, VirtualAlloc and VirtualProtect. Discovery calls such as GetSystemInfo and GetVersionExA were made. Execution‑related imports include GetProcAddress, LoadLibraryA and CoCreateInstance. Two named global mutexes (Global\I5C3A8244 and Global\M5C3A8244) were created, likely to enforce a single instance. No services were started or created.
+
+3. System and Registry Interaction
+The sample queried a very large set of registry keys, covering many HKEY_CLASSES_ROOT entries for common file extensions (including .exe, .pdf, .mp3, .zip) and numerous class identifiers, as well as keys under HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE related to Explorer policies, policies for Windows components, and side‑by‑side settings. It also accessed mount‑point volume keys under Explorer\MountPoints2\CPC\Volume, indicating inspection of attached drives. No network connections, DNS queries, or network‑related DLL loads were recorded.
+
+4. Persistence Assessment
+Persistence‑related imports include RegCreateKeyExA and RegSetValueExA, suggesting the capability to write registry values, though the specific keys written are not captured in the telemetry. The dmibody.exe file carries a Zone.Identifier alternate data stream, confirming it originated from an Internet download zone. No explicit auto‑run registry entries, scheduled‑task creations, or service installations were observed.
+
+5. Observations and Recommendations
+The lack of network activity limits insight into possible remote communication. The extensive registry enumeration and use of graphics, printing and UI APIs (GDI32, USER32, winspool) suggest the binary could perform document rendering or printer interaction in addition to reconnaissance. Further dynamic analysis—capturing registry writes, monitoring memory for injection activity, and isolated execution of the secondary binary—would clarify the exact purpose of the injection‑capable APIs and any persistence mechanisms employed.

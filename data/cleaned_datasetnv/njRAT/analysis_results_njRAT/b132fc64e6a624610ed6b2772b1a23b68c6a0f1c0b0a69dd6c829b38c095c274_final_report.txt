@@ -1,0 +1,23 @@
+1. Executive Overview
+
+The sample with SHA256 b132fc64e6a624610ed6b2772b1a23b68c6a0f1c0b0a69dd6c829b38c095c274 is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x000a177e. The file contains an overlay of 0xd2 bytes and imports a total of 712 functions across multiple system DLLs. No suspicious sections were identified. The binary was observed executing from the user's Temp directory under the name B132FC64E6A624610ED6.exe with the command‑line argument --35c9aa09.
+
+2. Behavioral Analysis
+
+The sample executed with the argument --35c9aa09 and subsequently launched a second process: C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe. File system activity included references to C:\Users\comp\AppData\Local\machinemachine\machinemachine.exe, though creation or write operations were not explicitly confirmed in the telemetry. The sample accessed cache databases under C:\Users\comp\AppData\Local\Microsoft\Windows\Caches and wrote a Zone.Identifier alternate data stream on the msptermtangent.exe file. It also referenced a slideshow.ini file under the user's Roaming Themes directory.
+
+Registry activity was extensive, with many keys queried or accessed under HKEY_CLASSES_ROOT and HKEY_LOCAL_MACHINE\SOFTWARE\Classes for file‑extension associations spanning a wide range of file types. Explorer shell settings were read from multiple keys under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced and corresponding Policies keys. The sample also accessed Control Panel namespace CLSIDs, MUI cache entries, and mount‑point volume data. Two mutexes were created: Global\I5C3A8244 and Global\M5C3A8244.
+
+API calls spanned ADVAPI32.dll (registry manipulation including RegCreateKeyExA and RegSetValueExA), KERNEL32.dll (file operations, memory management, thread creation, library loading), GDI32.dll (graphical device interface drawing and rendering), USER32.dll (window creation, message handling, input processing), OLE32.dll and OLEAUT32.dll (COM object creation, SafeArray manipulation, structured storage), and winspool.dll (printer management functions such as OpenPrinterW, ClosePrinter, EnumPrintersW, AddPrinterW, DeletePrinterDriverExW, SetPrinterW, GetPrinterW, StartDocPrinterW, AddJobW, ScheduleJob, totaling 95 calls). COMCTL32.dll image‑list operations and SHELL32.dll file‑dialog and shell operations were also observed.
+
+3. System and Network Interaction
+
+No network activity was observed in this telemetry. No network‑related API calls, domain resolutions, URI accesses, or network DLLs were recorded. The sample did not start or create any Windows services. The absence of network indicators may reflect execution constraints, timing, or the sample's reliance on the secondary process msptermtangent.exe for any network communication.
+
+4. Persistence and Execution Assessment
+
+The sample launched a secondary executable at C:\Users\comp\AppData\Local\msptermtangent\msptermtangent.exe, which represents a notable execution artifact. The creation of the msptermtangent directory and binary suggests an attempt to establish a presence outside the initial Temp execution path. Registry keys under HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\ were accessed for the original sample name, though writes to persistence‑relevant keys such as Run keys were not confirmed. No services were created or started. One hypothesis is that persistence relies on the dropped msptermtangent.exe binary, potentially triggered through a mechanism not captured in this execution window. Another hypothesis is that the extensive registry enumeration of file associations serves a purpose related to identifying or modifying handler configurations, though the telemetry does not confirm writes to persistence‑relevant locations.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. The contents and behavior of msptermtangent.exe were not captured, leaving the secondary payload's functionality unknown. No network traffic was recorded, so any communication capabilities remain unconfirmed. The purpose of the extensive file‑association registry enumeration is unclear from the telemetry alone. The checksum mismatch and unsigned status raise questions about the binary's origin or modification history, but the cause cannot be determined from sandbox data alone. The two mutexes created suggest single‑instance enforcement, but their broader role is not confirmed. Dynamic analysis of the dropped binary, memory forensics of the running processes, and network capture over a longer execution window would help clarify these unresolved aspects.

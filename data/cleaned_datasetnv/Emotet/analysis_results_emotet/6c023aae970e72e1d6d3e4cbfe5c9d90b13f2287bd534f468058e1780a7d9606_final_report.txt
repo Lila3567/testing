@@ -1,0 +1,23 @@
+1. Executive Overview
+
+The sample with SHA256 6c023aae970e72e1d6d3e4cbfe5c9d90b13f2287bd534f468058e1780a7d9606 is an unsigned PE32 executable exhibiting a checksum mismatch between the reported value of 0x00000000 and the actual computed value of 0x0007d5fe. The file contains an overlay of 375 bytes (0x00000177). No suspicious sections were flagged. The binary imports 708 functions across multiple system DLLs. The file type and machine type fields are empty in the telemetry.
+
+2. Behavioral Analysis
+
+The sample was observed executing from C:\Users\comp\AppData\Local\Temp\6C023AAE970E72E1D6D3.exe with the command‑line argument --6f0e8832. It subsequently launched C:\Users\comp\AppData\Local\dmibody\dmibody.exe with the argument --95f1de16. A second file, msptermtangent.exe, was referenced under C:\Users\comp\Local\msptermtangent\. The process created three mutexes: Global\I5C3A8244, Global\M5C3A8244, and IESQMMUTEX_0_208.
+
+API activity was extensive. ADVAPI32.dll registry operations included RegCreateKeyExA, RegSetValueExA, RegOpenKeyExA, RegQueryValueExA, and RegDeleteTreeA. KERNEL32.dll calls included CreateThread, VirtualAlloc, VirtualProtect, LoadLibraryA, GetProcAddress, and QueryPerformanceCounter. The process interacted with winspool (95 functions) such as OpenPrinterA, OpenPrinterW, AddPrinterW, EnumPrintersW, StartDocPrinterW, SetPrinterW, DeletePrinterDriverExW, and DocumentPropertiesW. GDI32.dll was used for 80 functions covering drawing, device context, font, and region operations. USER32.dll was used for 147 functions covering window creation, message dispatch, and input handling. OLEAUT32.dll and ole32.dll calls included SafeArray operations, Variant manipulation, CoCreateInstance, and CoInitializeEx. Cryptsp.dll calls included CryptAcquireContextA, CryptCreateHash, CryptEncrypt, CryptExportKey, and CryptGenKey. The process accessed dhcpcsvc.dll.DhcpRequestParams, iphlpapi.dll.GetAdaptersAddresses, and rasapi32.dll.RasConnectionNotificationW.
+
+Registry activity was voluminous, querying hundreds of keys under HKEY_CLASSES_ROOT\SystemFileAssociations and HKEY_LOCAL_MACHINE\SOFTWARE\Classes for file‑extension associations across audio, video, image, document, archive, and script types. Additional registry access included HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\Tracing\dmibody_RASAPI32 and dmibody_RASMANCS with values EnableFileTracing, FileTracingMask, ConsoleTracingMask, MaxFileSize, and FileDirectory. Internet‑settings keys under HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad were also accessed.
+
+3. System and Network Interaction
+
+No network connections, domains, URIs, or network‑related DLLs were observed in this telemetry. The process loaded dhcpcsvc.dll and iphlpapi.dll and called DhcpRequestParams and GetAdaptersAddresses, which interact with network‑adapter configuration. RasConnectionNotificationW from rasapi32.dll was also called. Although no network traffic was recorded, the process accessed rasphone.pbk and _hiddenPbk\rasphone.pbk under the user’s Network Connections Pbk directory, indicating interaction with dial‑up and VPN connection profiles.
+
+4. Persistence and Execution Assessment
+
+No services were started or created during execution. No registry keys under standard auto‑run locations such as Run or RunOnce were observed. The sample did register App Paths keys for itself under both HKEY_CURRENT_USER and HKEY_LOCAL_MACHINE. The absence of explicit persistence mechanisms in the telemetry may indicate that the secondary payload dmibody.exe performs persistence actions that were not captured, or that persistence was not triggered within the observation window. The extensive tracing registry keys under dmibody_RASAPI32 and dmibody_RASMANCS appear to be diagnostic or debugging configurations rather than persistence mechanisms.
+
+5. Uncertainty and Observational Limits
+
+Several important gaps exist in this telemetry. No network traffic was captured despite the presence of network‑configuration APIs, leaving it unclear whether the sample attempted outbound connections. The contents of files read or written are not described, limiting insight into what data the sample processed. The command‑line arguments --6f0e8832 and --95f1de16 appear to be unique identifiers whose purpose is not explained by the telemetry. The relationship between the initial sample, dmibody.exe, and msptermtangent.exe is not fully characterized. No explicit injection targets were identified despite the presence of VirtualAlloc, VirtualProtect, and CreateThread calls. Dynamic analysis with network simulation, deeper file‑system monitoring, and memory forensics would help clarify the sample’s full execution chain and intent.
